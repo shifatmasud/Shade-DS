@@ -129,6 +129,32 @@ const border = {
    *   lush 3D box-shadow glows and crisp 2px inset-aligned outline properties.
    * - To undo: revert getBorder1px -> { border: `1px solid ${color}` }, getOutline2px -> { border: `2px solid ${color}` }.
    */
+  /*
+   * CUSTOM BORDERS FOR DIVIDERS / LINES (single-edge variant):
+   * A divider is NOT a full border, so do not use getBorder1px for it, and
+   * never use a plain CSS `border`, a divider element, or an <hr> for a line.
+   * Instead, apply a single-edge variant of the same technique: pair an
+   * outer box-shadow with an inset box-shadow on ONE edge only, so the line
+   * straddles that edge (half outside, half inside), like getBorder1px does
+   * on all four edges.
+   * - Offset the shadows ±2px toward/away from the chosen edge, with 1px
+   *   blur and -1px spread (offset ±2px, blur 1px, spread -1px).
+   * - The negative spread (-1px) clips the shadow at the corners/sides, so
+   *   it does not bleed around the neighbouring edges: no box effect, just
+   *   one clean line on the chosen edge.
+   * - Soften the line with the Opacity.Medium token (0.5, i.e.
+   *   opacity['Opacity.Medium']): use it as the alpha/opacity of the
+   *   divider colour rather than hard-coding a weaker colour, so dividers
+   *   stay subtle.
+   * Examples (replace `color` with the divider colour, softened as above):
+   *   Top:    boxShadow: `0 -2px 1px -1px ${color}, inset 0 2px 1px -1px ${color}`
+   *   Bottom: boxShadow: `0 2px 1px -1px ${color}, inset 0 -2px 1px -1px ${color}`
+   *   Right:  boxShadow: `2px 0 1px -1px ${color}, inset -2px 0 1px -1px ${color}`
+   *   Left:   boxShadow: `-2px 0 1px -1px ${color}, inset 2px 0 1px -1px ${color}`
+   * Rule of thumb: full bordered surfaces (all four edges) use
+   * getBorder1px; focus states use getOutline2px; a single divider/line
+   * uses the single-edge custom border above.
+   */
   getBorder1px: (color: string) => ({
     border: 'none',
     boxShadow: `0 0 1px 0px ${color}, inset 0 0 1px 0px ${color}`
