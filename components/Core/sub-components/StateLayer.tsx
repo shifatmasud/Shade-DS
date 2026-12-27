@@ -6,6 +6,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type MotionValue } from 'framer-motion';
 import { useHost, useHostEvents, useHostRect } from '../../../hooks/useHost.ts';
 
+/**
+ * Hover StateLayer grow/shrink = scale ONLY (Shifat 2026-12-27):
+ * fixed-diameter circle, constant opacity, zero opacity animation,
+ * no width/height animation.
+ */
+
+
 interface LayerInstance {
   id: number;
   isActive: boolean;
@@ -100,10 +107,10 @@ export default function StateLayer({
     return (
       <div style={containerStyle}>
         <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: opacity, scale: 1 }}
+            initial={{ scale: 0.95 }}
+            animate={{ scale: 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            style={{ position: 'absolute', inset: 0, backgroundColor: color as any }}
+            style={{ position: 'absolute', inset: 0, backgroundColor: color as any, opacity }}
         />
       </div>
     );
@@ -123,14 +130,17 @@ export default function StateLayer({
                 position: 'absolute',
                 left: currentX,
                 top: currentY,
+                width: maxDiameter,
+                height: maxDiameter,
+                x: '-50%',
+                y: '-50%',
                 backgroundColor: color as any,
                 borderRadius: '50%',
-                transform: 'translate(-50%, -50%)',
                 opacity: opacity,
               }}
-              initial={{ width: 0, height: 0 }}
-              animate={{ width: layer.isActive ? maxDiameter : 0, height: layer.isActive ? maxDiameter : 0 }}
-              exit={{ width: 0, height: 0 }}
+              initial={{ scale: 0 }}
+              animate={{ scale: layer.isActive ? 1 : 0 }}
+              exit={{ scale: 0 }}
               transition={transition}
               onAnimationComplete={() => { if (!layer.isActive) setLayers(prev => prev.filter(l => l.id !== layer.id)); }}
             />
