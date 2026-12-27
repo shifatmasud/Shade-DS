@@ -1,3 +1,8 @@
+/**
+ * Hover StateLayer grow/shrink = scale ONLY (Shifat 2026-12-27):
+ * fixed-diameter circle, constant opacity, zero opacity animation,
+ * no width/height animation.
+ */
 import React, { useState, useEffect, useRef, startTransition } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { addPropertyControls, ControlType, RenderTarget } from 'framer';
@@ -154,7 +159,6 @@ export default function StateLayer(props: {
     position: 'absolute',
     backgroundColor: color,
     borderRadius: '50%',
-    transform: 'translate(-50%, -50%)',
     pointerEvents: 'none',
     zIndex: 0,
     opacity: opacity,
@@ -164,8 +168,8 @@ export default function StateLayer(props: {
     return (
       <div style={containerStyle}>
         <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: opacity, scale: 1 }}
+            initial={{ scale: 0.95 }}
+            animate={{ scale: 1 }}
             transition={{
               type: "spring",
               stiffness: 300,
@@ -180,6 +184,7 @@ export default function StateLayer(props: {
                 height: '100%',
                 backgroundColor: color,
                 pointerEvents: 'none',
+                opacity,
             }}
         />
       </div>
@@ -204,14 +209,14 @@ export default function StateLayer(props: {
               ...baseStyles,
               left: currentX,
               top: currentY,
+              width: maxDiameter,
+              height: maxDiameter,
+              x: '-50%',
+              y: '-50%',
             }}
-            initial={{ width: 0, height: 0, opacity: opacity }}
-            animate={{
-              width: layer.isActive ? maxDiameter : 0,
-              height: layer.isActive ? maxDiameter : 0,
-              opacity: opacity,
-            }}
-            exit={{ width: 0, height: 0, opacity: opacity }}
+            initial={{ scale: 0 }}
+            animate={{ scale: layer.isActive ? 1 : 0 }}
+            exit={{ scale: 0 }}
             transition={transition}
             onAnimationComplete={() => {
               if (!layer.isActive) removeLayer(layer.id);
