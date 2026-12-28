@@ -38,7 +38,7 @@ const Digit: React.FC<DigitProps> = React.memo(({ mv }) => {
   const yTranslate = useTransform(mv, (v) => `${v}em`);
 
   return (
-    <motion.div layout="position" style={styles.digitWrapper}>
+    <div style={styles.digitWrapper}>
       <motion.div
         style={{
           ...styles.digitColumn,
@@ -49,7 +49,7 @@ const Digit: React.FC<DigitProps> = React.memo(({ mv }) => {
           <span key={i} style={{ height: DIGIT_HEIGHT, display: 'block' }}>{i}</span>
         ))}
       </motion.div>
-    </motion.div>
+    </div>
   );
 });
 
@@ -254,20 +254,20 @@ const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   };
 
   return (
-    <motion.div layout="size" layoutDependency={tracks.length} ref={containerRef} style={styles.container}>
+    <div ref={containerRef} style={styles.container}>
       {tracks.map((track) => {
         if (!track.isDigit) {
           return (
-            <motion.span layout="position" key={track.key} style={styles.char}>
+            <span key={track.key} style={styles.char}>
               {track.char}
-            </motion.span>
+            </span>
           );
         } else {
           const mv = digitMotionValuesRef.current[track.key];
           return <Digit key={track.key} mv={mv} />;
         }
       })}
-    </motion.div>
+    </div>
   );
 };
 

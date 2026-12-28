@@ -45,7 +45,7 @@ const GlobalErrorFallback: React.FC<GlobalErrorFallbackProps> = ({ error, resetE
           backgroundColor: theme.Color.Accent.Surface[1],
           color: theme.Color.Accent.Content[1],
           borderRadius: theme.radius['Radius.Full'],
-          borderStyle: 'none',
+          border: 'none',
           cursor: 'pointer',
           ...theme.Type.Readable.Label.L
         }}

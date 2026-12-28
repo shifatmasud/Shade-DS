@@ -4,7 +4,6 @@
  */
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Morph, MorphExpand } from '../Core/Morph.tsx';
 import { useTheme } from '../../Theme.tsx';
 import TextArea from '../Core/TextArea.tsx';
 import { MetaButtonProps } from '../../types/index.tsx';
@@ -98,7 +97,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ codeText, onCodeChange, onCopyCod
   };
 
   return (
-    <Morph layout="size" layoutDependency={stagedProps.componentType} style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.M'], padding: `${theme.space['Space.M']} ${theme.space['Space.M']}` }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.M'], padding: `${theme.space['Space.M']} ${theme.space['Space.M']}` }}>
       <div>
         <p style={{ ...theme.Type.Readable.Label.S, color: theme.Color.Base.Content[2], marginBottom: theme.space['Space.S'], textTransform: 'uppercase', letterSpacing: '0.08em' }}>
           Component Props JSON
@@ -115,8 +114,6 @@ const CodePanel: React.FC<CodePanelProps> = ({ codeText, onCodeChange, onCopyCod
               ...theme.border.getBorder1px(theme.Color.Base.Surface[3]),
               borderRadius: theme.radius['Radius.S'],
               padding: theme.space['Space.XS'],
-              minWidth: theme.space['Space.5XL'],
-              minHeight: theme.space['Space.5XL'],
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -132,7 +129,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ codeText, onCodeChange, onCopyCod
         </div>
       </div>
 
-      <MorphExpand open={stagedProps.componentType === 'slot'}>
+      {stagedProps.componentType === 'slot' && (
         <div>
           <p style={{ ...theme.Type.Readable.Label.S, color: theme.Color.Base.Content[2], marginBottom: theme.space['Space.S'], textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             Shader Optics Params JSON
@@ -168,7 +165,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ codeText, onCodeChange, onCopyCod
             </motion.button>
           </div>
         </div>
-      </MorphExpand>
+      )}
 
       <div style={{ marginTop: theme.space['Space.XS'], paddingBottom: theme.space['Space.L'] }}>
         <p style={{ ...theme.Type.Readable.Label.S, color: theme.Color.Base.Content[2], marginBottom: theme.space['Space.S'], textTransform: 'uppercase', letterSpacing: '0.08em' }}>
@@ -178,7 +175,7 @@ const CodePanel: React.FC<CodePanelProps> = ({ codeText, onCodeChange, onCopyCod
           {getReactUsageSnippet()}
         </pre>
       </div>
-    </Morph>
+    </div>
   );
 };
 

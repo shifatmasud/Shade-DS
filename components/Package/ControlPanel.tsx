@@ -14,7 +14,6 @@ import Toggle from '../Core/Toggle.tsx';
 import Accordion from '../Core/Accordion.tsx';
 import ApiInput from './ApiInput.tsx';
 import ShaderControls from './ShaderControls.tsx';
-import { MorphGroup, MorphExpand } from '../Core/Morph.tsx';
 
 interface ControlPanelProps {
   stagedProps: MetaButtonProps;
@@ -154,7 +153,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   const isTertiary = isButton && stagedProps.variant === 'tertiary';
 
   return (
-    <MorphGroup>
+    <>
       <Accordion title="Global" defaultOpen>
         <motion.div layout="position" style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.M'] }}>
           <Toggle
@@ -211,7 +210,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
           />
 
           {/* 1. Button Core Props */}
-          <MorphExpand open={stagedProps.componentType === 'button'}>
+          {stagedProps.componentType === 'button' && (
             <>
               <Input
                 label="Label"
@@ -267,10 +266,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 ]}
               />
             </>
-          </MorphExpand>
+          )}
 
           {/* 2. Card Package Props */}
-          <MorphExpand open={stagedProps.componentType === 'card'}>
+          {stagedProps.componentType === 'card' && (
             <>
               <Input
                 label="Card Title"
@@ -307,10 +306,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 onToggle={() => onPropChange('cardHoverTilt', stagedProps.cardHoverTilt === false)}
               />
             </>
-          </MorphExpand>
+          )}
 
           {/* 3. Slider Staged Props */}
-          <MorphExpand open={stagedProps.componentType === 'slider'}>
+          {stagedProps.componentType === 'slider' && (
             <>
               <Input
                 label="Slider Label"
@@ -359,10 +358,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 onToggle={() => onPropChange('sliderShowCounter', stagedProps.sliderShowCounter === false)}
               />
             </>
-          </MorphExpand>
+          )}
 
           {/* 4. NameTag Package Props */}
-          <MorphExpand open={stagedProps.componentType === 'nametag'}>
+          {stagedProps.componentType === 'nametag' && (
             <>
               <Input
                 label="Header Label"
@@ -405,10 +404,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 onToggle={() => onPropChange('tagPunchHole', stagedProps.tagPunchHole === false)}
               />
             </>
-          </MorphExpand>
+          )}
 
           {/* 5. Slot Viewport Props */}
-          <MorphExpand open={stagedProps.componentType === 'slot'}>
+          {stagedProps.componentType === 'slot' && (
             <>
               <RangeSlider
                 label="Cube Rotation Speed"
@@ -453,20 +452,20 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 onToggle={() => onPropChange('slotShowFps', stagedProps.slotShowFps === false)}
               />
             </>
-          </MorphExpand>
+          )}
 
           {/* 6. Custom Props */}
-          <MorphExpand open={stagedProps.componentType === 'custom'}>
+          {stagedProps.componentType === 'custom' && (
             <Input
               label="Custom Title"
               value={stagedProps.label}
               onChange={(e) => onPropChange('label', e.target.value)}
             />
-          </MorphExpand>
+          )}
         </motion.div>
       </Accordion>
 
-      <MorphExpand open={stagedProps.componentType !== 'slot'}>
+      {stagedProps.componentType !== 'slot' && (
         <Accordion title="Appearance">
           <motion.div layout="position" style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.L'] }}>
             <RangeSlider
@@ -478,13 +477,13 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             />
             
             <motion.div layout="position" style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.M'], width: '100%' }}>
-              <MorphExpand open={!isTertiary}>
+              {!isTertiary && (
                 <ColorPicker
                   label="Fill Color"
                   value={stagedProps.customFill || (stagedProps.variant === 'primary' ? (themeName === 'dark' ? '#ffffff' : '#111111') : (stagedProps.componentType === 'card' ? theme.Color.Base.Surface[1] : 'transparent'))}
                   onChange={(e) => onPropChange('customFill', e.target.value)}
                 />
-              </MorphExpand>
+              )}
               <ColorPicker
                 label="Text Color"
                 value={stagedProps.customColor || (stagedProps.variant === 'primary' ? (themeName === 'dark' ? '#000000' : '#ffffff') : (themeName === 'dark' ? '#ffffff' : '#111111'))}
@@ -493,9 +492,9 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             </motion.div>
           </motion.div>
         </Accordion>
-      </MorphExpand>
+      )}
 
-      <MorphExpand open={(stagedProps.componentType === 'button' || stagedProps.componentType === 'card')}>
+      {(stagedProps.componentType === 'button' || stagedProps.componentType === 'card') && (
         <Accordion title="State">
           <motion.div layout="position" style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.M'], width: '100%' }}>
             <Select<any> 
@@ -517,15 +516,15 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             />
           </motion.div>
         </Accordion>
-      </MorphExpand>
+      )}
 
-      <MorphExpand open={stagedProps.componentType === 'slot'}>
+      {stagedProps.componentType === 'slot' && (
         <Accordion title="Shader Optics & Fluid">
           <motion.div layout="position" style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.M'] }}>
             <ShaderControls />
           </motion.div>
         </Accordion>
-      </MorphExpand>
+      )}
 
       <Accordion title="Agent">
         <motion.div layout="position" style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.M'] }}>
@@ -574,7 +573,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
             onToggle={onToggleView3D}
           />
           
-          <MorphExpand open={view3D}>
+          {view3D && (
             <motion.div 
               layout="position"
               style={{ 
@@ -609,10 +608,10 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
                 max={360}
               />
             </motion.div>
-          </MorphExpand>
+          )}
         </motion.div>
       </Accordion>
-    </MorphGroup>
+    </>
   );
 };
 

@@ -7,7 +7,6 @@ import { useTheme } from '../../Theme.tsx';
 import { Eye, EyeSlash, FloppyDisk } from 'phosphor-react';
 import { AnimatedCheckIcon } from '../Core';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Morph, morphTransition } from '../Core/Morph.tsx';
 
 interface ApiInputProps {
   label: string;
@@ -41,8 +40,8 @@ const ApiInput: React.FC<ApiInputProps> = ({
   };
 
   return (
-    <Morph layout="size" layoutDependency={[label, isSaved]} style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.S'], width: '100%' }}>
-      <motion.label layout="position" style={{ 
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', width: '100%' }}>
+      <label style={{ 
         ...theme.Type.Readable.Label.S, 
         color: theme.Color.Base.Content[3],
         textTransform: 'uppercase',
@@ -50,16 +49,16 @@ const ApiInput: React.FC<ApiInputProps> = ({
         fontWeight: 600
       }}>
         {label}
-      </motion.label>
-
-      <motion.div layout="position" style={{
-        display: 'flex',
-        gap: theme.space['Space.XS'],
+      </label>
+      
+      <div style={{ 
+        display: 'flex', 
+        gap: '4px',
         alignItems: 'center',
         backgroundColor: theme.Color.Base.Surface[2],
         borderRadius: theme.radius['Radius.M'],
-        padding: theme.space['Space.XS'],
-        ...theme.border.getBorder1px(theme.Color.Base.Surface[3]),
+        padding: '4px',
+        border: `1px solid ${theme.Color.Base.Surface[3]}`,
       }}>
         <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center' }}>
           <input
@@ -77,8 +76,7 @@ const ApiInput: React.FC<ApiInputProps> = ({
               ...theme.Type.Expressive.Data,
             }}
           />
-          <motion.button
-            layout="position"
+          <button
             onClick={() => setIsVisible(!isVisible)}
             style={{
               position: 'absolute',
@@ -90,30 +88,18 @@ const ApiInput: React.FC<ApiInputProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: theme.space['Space.XS'],
-              minWidth: theme.space['Space.5XL'],
-              minHeight: theme.space['Space.5XL'],
+              padding: '4px',
             }}
           >
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span key={String(isVisible)} initial={{ scale: 0.5 }} animate={{ scale: 1 }} exit={{ scale: 0.5 }} transition={morphTransition} style={{ display: 'flex' }}>
-                {isVisible ? <EyeSlash size={14} /> : <Eye size={14} />}
-              </motion.span>
-            </AnimatePresence>
-          </motion.button>
+            {isVisible ? <EyeSlash size={14} /> : <Eye size={14} />}
+          </button>
         </div>
 
-        <motion.button
-          layout="size"
-          layoutDependency={isSaved}
-          transition={morphTransition}
-          animate={{
-          }}
+        <button
           onClick={handleSave}
           style={{
-            minHeight: theme.space['Space.5XL'],
-            minWidth: theme.space['Space.5XL'],
-            padding: `0 ${theme.space['Space.M']}`,
+            height: '32px',
+            padding: '0 12px',
             borderRadius: theme.radius['Radius.S'],
             backgroundColor: isSaved ? theme.Color.Success.Surface[1] : theme.Color.Base.Content[1],
             color: isSaved ? theme.Color.Success.Content[1] : theme.Color.Base.Surface[1],
@@ -122,16 +108,17 @@ const ApiInput: React.FC<ApiInputProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: theme.space['Space.S'],
+            gap: '6px',
+            transition: 'all 0.2s ease',
           }}
         >
-          <AnimatePresence mode="popLayout" initial={false}>
+          <AnimatePresence mode="wait">
             {isSaved ? (
               <motion.div
                 key="check"
-                initial={{ scale: 0.5 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0.5 }}
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.5, opacity: 0 }}
                 style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
               >
                 <AnimatedCheckIcon size={14} color={theme.Color.Success.Content[1]} />
@@ -140,9 +127,9 @@ const ApiInput: React.FC<ApiInputProps> = ({
             ) : (
               <motion.div
                 key="save"
-                initial={{ scale: 0.5 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0.5 }}
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.5, opacity: 0 }}
                 style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
               >
                 <FloppyDisk size={14} weight="bold" />
@@ -150,9 +137,9 @@ const ApiInput: React.FC<ApiInputProps> = ({
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.button>
-      </motion.div>
-    </Morph>
+        </button>
+      </div>
+    </div>
   );
 };
 

@@ -4,7 +4,6 @@
  */
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, useMotionValue } from 'framer-motion';
-import { Morph, MorphExpand } from '../Core/Morph.tsx';
 import { useTheme } from '../../Theme.tsx';
 import RangeSlider from '../Core/RangeSlider.tsx';
 import FloatingWindow from './FloatingWindow.tsx';
@@ -291,8 +290,9 @@ export const FloatingColorPickerWindow: React.FC<FloatingColorPickerWindowProps>
     <div style={STYLES.spatialRoot}>
         <motion.div 
             style={STYLES.ring}
-            animate={{
-                scale: [1, 1.05, 1]
+            animate={{ 
+                scale: [1, 1.05, 1],
+                opacity: [0.3, 0.5, 0.3]
             }}
             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
         />
@@ -304,9 +304,9 @@ export const FloatingColorPickerWindow: React.FC<FloatingColorPickerWindowProps>
                     return (
                         <motion.div
                             key={`${color}-${rIndex}-${i}`}
-                            initial={{ x: 0, y: 0, scale: 0 }}
-                            animate={{ x, y, scale: 1 }}
-                            exit={{ x: 0, y: 0, scale: 0 }}
+                            initial={{ x: 0, y: 0, opacity: 0, scale: 0 }}
+                            animate={{ x, y, opacity: 1, scale: 1 }}
+                            exit={{ x: 0, y: 0, opacity: 0, scale: 0 }}
                             transition={{ 
                                 type: 'spring', 
                                 damping: 18, 
@@ -403,8 +403,8 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onCom
     },
     swatchContainer: {
         position: 'relative' as const,
-        width: theme.space['Space.5XL'], // >=48 touch target
-        height: theme.space['Space.5XL'],
+        width: theme.space['Space.3XL'],
+        height: theme.space['Space.3XL'],
         borderRadius: '50%',
         cursor: 'pointer',
         display: 'grid',
@@ -412,6 +412,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onCom
         background: theme.Color.Base.Surface[2],
         border: `1px solid ${theme.Color.Base.Surface[3]}`,
         boxShadow: theme.effects['Effect.Shadow.Drop.2'],
+        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
         flexShrink: 0
     },
     innerSwatch: {
@@ -438,12 +439,10 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onCom
   };
 
   return (
-    <Morph layout="size" layoutDependency={[label, value]} style={STYLES.container}>
-      <MorphExpand open={Boolean(label)}>
-        <label style={STYLES.label}>{label}</label>
-      </MorphExpand>
-
-      <motion.div layout="position" style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'] }}>
+    <div style={STYLES.container}>
+      {label && <label style={STYLES.label}>{label}</label>}
+      
+      <div style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'] }}>
           <motion.div 
             style={STYLES.swatchContainer}
             onClick={handleToggle}
@@ -453,8 +452,7 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onCom
             <div style={{...STYLES.innerSwatch, backgroundColor: value, boxShadow: `0 0 10px ${value}44` }} />
           </motion.div>
           
-          <motion.input
-            layout="position"
+          <input 
             type="text" 
             value={value} 
             onChange={handleHexChange}
@@ -464,14 +462,13 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ label, value, onChange, onCom
                 outline: 'none',
                 color: theme.Color.Base.Content[1],
                 ...theme.Type.Expressive.Data,
-                width: theme.space['Space.7XL'],
-                minHeight: theme.space['Space.5XL'],
+                width: theme.space['Space.7XL'], // 60px
                 opacity: 0.6,
                 textTransform: 'uppercase'
             }}
           />
-      </motion.div>
-    </Morph>
+      </div>
+    </div>
   );
 };
 

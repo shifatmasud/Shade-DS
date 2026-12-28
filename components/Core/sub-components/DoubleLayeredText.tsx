@@ -312,7 +312,7 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
                 height: '100%',
                 pointerEvents: 'none',
                 // Core bright shimmer gradient with wider transition
-                backgroundImage: `linear-gradient(90deg, transparent 0%, transparent 30%, ${shimmerColor} 50%, transparent 70%, transparent 100%)`,
+                backgroundImage: `linear-gradient(90deg, transparent 0%, transparent 30%, #ffffff 50%, transparent 70%, transparent 100%)`,
                 backgroundSize: '200% 100%',
                 backgroundPosition: '150% 0%',
                 WebkitBackgroundClip: 'text',

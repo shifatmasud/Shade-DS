@@ -7,7 +7,6 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
 import { useTheme } from '../../Theme.tsx';
 import { playSound } from '../../services/soundService';
-import { MorphGroup, morphTransition, morphExpandTransition } from './Morph.tsx';
 
 /**
  * SHADE DSL ARCHITECTURE
@@ -78,7 +77,7 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
       const newRect = triggerRef.current.getBoundingClientRect();
       setRect(prev => {
         if (!prev) return newRect;
-        if (prev.top === newRect.top && prev.left === newRect.left && prev.width === newRect.width && prev.bottom === newRect.bottom) return prev;
+        if (prev.top === newRect.top && prev.left === newRect.left) return prev;
         return newRect;
       });
     }
@@ -143,21 +142,20 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
       left: rect ? rect.left : 0,
       width: rect ? rect.width : 'auto',
       backgroundColor: theme.Color.Base.Surface[1],
-      borderStyle: 'none',
+      border: 'none',
       boxShadow: `0 0 1px 0px ${theme.Color.Base.Surface[3]}, inset 0 0 1px 0px ${theme.Color.Base.Surface[3]}, ${theme.effects['Effect.Shadow.Drop.2']}`,
       borderRadius: theme.radius['Radius.S'],
       zIndex: 1000,
       overflow: 'hidden',
       padding: 0, // Removed padding for flush highlight
-      visibility: rect ? 'visible' as const : 'hidden' as const,
+      opacity: rect ? 1 : 0,
       minWidth: isGrid ? '240px' : '160px',
     },
     option: (isSelected: boolean) => ({
       position: 'relative' as const,
       zIndex: 1,
-      minHeight: theme.space['Space.5XL'],
-      height: 'auto',
-      padding: `${theme.space['Space.S']} ${theme.space['Space.M']}`,
+      height: theme.height['Height.XS'],
+      padding: `0 ${theme.space['Space.M']}`,
       cursor: 'pointer',
       borderRadius: 0, // Flush with container
       color: isSelected ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2],
@@ -202,6 +200,8 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
       whiteSpace: 'nowrap' as const,
       x: globalMouseX,
       y: useTransform(globalMouseY, (v) => v - 30),
+      opacity: hoveredIdx === -1 ? 0 : 1,
+      scale: hoveredIdx === -1 ? 0.8 : 1,
     }
   };
 
@@ -212,10 +212,10 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
       ref={dropdownRef}
       data-select-overlay={instanceId}
       style={styles.overlay}
-      initial={{ height: 0, scale: 0.98 }}
-      animate={{ height: 'auto', scale: 1, width: rect ? rect.width : undefined }}
-      exit={{ height: 0, scale: 0.98 }}
-      transition={{ height: morphExpandTransition, width: morphTransition, scale: morphTransition }}
+      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 4, scale: 0.98 }}
+      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
       onMouseMove={handleMouseMove}
       onTouchMove={handleTouchMove}
       onTouchEnd={() => {
@@ -230,26 +230,48 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
     >
       <div ref={scrollRef} style={{ maxHeight: '240px', overflowY: 'auto', position: 'relative' }}>
         {isGrid ? (
-          <motion.div layout="size" layoutDependency={options.length} transition={morphTransition} style={styles.gridContainer}>
+          <div style={styles.gridContainer}>
             <AnimatePresence>
               {pillRect && (
                 <motion.div
                   key="select-hover-pill-grid"
-                  layout
-                  style={{ position: 'absolute', pointerEvents: 'none', zIndex: 0, top: pillRect.top + 2, left: pillRect.left + 2, width: Math.max(0, pillRect.width - 4), height: Math.max(0, pillRect.height - 4), borderRadius: theme.radius['Radius.Full'], overflow: 'hidden' }}
-                  exit={{ scale: 0 }}
-                  transition={{ layout: { duration: parseInt(theme.time['Time.3x']) / 1000, ease: [0.22, 1, 0.36, 1] } }}
-                  >
-                    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ duration: parseInt(theme.time['Time.3x']) / 1000, ease: [0.22, 1, 0.36, 1] }} style={{ position: 'absolute', inset: 0, borderRadius: '50%', pointerEvents: 'none', backgroundColor: theme.Color.Base.Content[1], opacity: theme.opacity['Opacity.Hover'] }} />
-                  </motion.div>
+                  style={{
+                    position: 'absolute',
+                    pointerEvents: 'none',
+                    zIndex: 0,
+                    backgroundColor: theme.Color.Base.Surface[2],
+                    borderRadius: theme.radius['Radius.S'],
+                  }}
+                  initial={{
+                    top: pillRect.top + 2,
+                    left: pillRect.left + 2,
+                    width: Math.max(0, pillRect.width - 4),
+                    height: Math.max(0, pillRect.height - 4),
+                    opacity: 0,
+                  }}
+                  animate={{
+                    top: pillRect.top + 2,
+                    left: pillRect.left + 2,
+                    width: Math.max(0, pillRect.width - 4),
+                    height: Math.max(0, pillRect.height - 4),
+                    opacity: 1,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: 0.15 },
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 500,
+                    damping: 38,
+                    opacity: { duration: 0.15 },
+                  }}
+                />
               )}
             </AnimatePresence>
             {options.map((option, idx) => (
               <motion.div
                 key={option.value}
-                layout
-                layoutDependency={options.length}
-                transition={morphTransition}
                 data-grid-item
                 onPointerDown={(e) => {
                   if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
@@ -292,28 +314,50 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
                 </span>
               </motion.div>
             ))}
-          </motion.div>
+          </div>
         ) : (
           <>
             <AnimatePresence>
               {pillRect && (
                 <motion.div
                   key="select-hover-pill-list"
-                  layout
-                  style={{ position: 'absolute', pointerEvents: 'none', zIndex: 0, top: pillRect.top + 2, left: pillRect.left + 4, width: Math.max(0, pillRect.width - 8), height: Math.max(0, pillRect.height - 4), borderRadius: theme.radius['Radius.Full'], overflow: 'hidden' }}
-                  exit={{ scale: 0 }}
-                  transition={{ layout: { duration: parseInt(theme.time['Time.3x']) / 1000, ease: [0.22, 1, 0.36, 1] } }}
-                  >
-                    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ duration: parseInt(theme.time['Time.3x']) / 1000, ease: [0.22, 1, 0.36, 1] }} style={{ position: 'absolute', inset: 0, borderRadius: '50%', pointerEvents: 'none', backgroundColor: theme.Color.Base.Content[1], opacity: theme.opacity['Opacity.Hover'] }} />
-                  </motion.div>
+                  style={{
+                    position: 'absolute',
+                    pointerEvents: 'none',
+                    zIndex: 0,
+                    backgroundColor: theme.Color.Base.Surface[2],
+                    borderRadius: theme.radius['Radius.S'],
+                  }}
+                  initial={{
+                    top: pillRect.top + 2,
+                    left: pillRect.left + 4,
+                    width: Math.max(0, pillRect.width - 8),
+                    height: Math.max(0, pillRect.height - 4),
+                    opacity: 0,
+                  }}
+                  animate={{
+                    top: pillRect.top + 2,
+                    left: pillRect.left + 4,
+                    width: Math.max(0, pillRect.width - 8),
+                    height: Math.max(0, pillRect.height - 4),
+                    opacity: 1,
+                  }}
+                  exit={{
+                    opacity: 0,
+                    transition: { duration: 0.15 },
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 500,
+                    damping: 38,
+                    opacity: { duration: 0.15 },
+                  }}
+                />
               )}
             </AnimatePresence>
             {options.map((option, idx) => (
               <motion.div
                 key={option.value}
-                layout
-                layoutDependency={options.length}
-                transition={morphTransition}
                 data-list-item
                 onPointerDown={(e) => {
                   if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
@@ -329,15 +373,11 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
                 onMouseEnter={(e) => handleItemHover(idx, e.currentTarget)}
                 whileTap={{ scale: 0.98 }}
               >
-                <motion.span layout="position" style={{ position: 'relative', zIndex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{option.label}</motion.span>
-                <AnimatePresence mode="popLayout" initial={false}>
+                <span style={{ position: 'relative', zIndex: 1 }}>{option.label}</span>
                 {option.value === value && (
-                  <motion.span
-                    key="check"
-                    layout="position"
-                    initial={{ scale: 0.8 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0.8 }}
+                  <motion.span 
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
                     style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center' }}
                   >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -345,7 +385,6 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
                     </svg>
                   </motion.span>
                 )}
-                </AnimatePresence>
               </motion.div>
             ))}
           </>
@@ -353,8 +392,8 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
       </div>
 
       {isGrid && (
-        <motion.div layout="size" layoutDependency={hoveredLabel} animate={{ scale: hoveredIdx === -1 ? 0.8 : 1 }} transition={morphTransition} style={styles.floatingLabel}>
-          <motion.span layout="position">{hoveredLabel}</motion.span>
+        <motion.div style={styles.floatingLabel}>
+          <motion.span>{hoveredLabel}</motion.span>
         </motion.div>
       )}
     </motion.div>
@@ -422,13 +461,12 @@ const Select = <T extends string = string>({ label, value, onChange, options, st
       letterSpacing: '0.05em',
       marginBottom: theme.space['Space.XS'],
       color: theme.Color.Base.Content[2],
+      opacity: theme.opacity['Opacity.High'],
     },
     trigger: {
       width: '100%',
-      minHeight: theme.space['Space.5XL'],
-      minWidth: theme.space['Space.5XL'],
-      height: 'auto',
-      padding: isCompact ? `${theme.space['Space.S']} ${theme.space['Space.S']}` : `${theme.space['Space.M']} ${theme.space['Space.M']}`,
+      height: isCompact ? theme.height['Height.XS'] : theme.height['Height.M'],
+      padding: isCompact ? `0 ${theme.space['Space.S']}` : `0 ${theme.space['Space.M']}`,
       borderRadius: theme.radius['Radius.S'],
       ...theme.border.getBorder1px(isOpen ? theme.Color.Base.Content[1] : theme.Color.Base.Surface[3]),
       backgroundColor: theme.Color.Base.Surface[1],
@@ -439,21 +477,18 @@ const Select = <T extends string = string>({ label, value, onChange, options, st
       justifyContent: 'space-between',
       alignItems: 'center',
       outline: 'none',
-      transition: `box-shadow ${theme.time['Time.2x']} ease`, // no transform: layout morph owns it
-      fontWeight: theme.Type.Readable.Label.L.fontWeight,
+      transition: `box-shadow ${theme.time['Time.2x']} ease, transform ${theme.time['Time.2x']} ease`,
+      fontWeight: 500,
       ...triggerStyle,
     }
   };
 
   return (
-    <MorphGroup id={instanceId}>
-    <motion.div layout="size" layoutDependency={[value, label, isOpen]} transition={morphTransition} ref={containerRef} style={styles.container}>
+    <motion.div layout="size" ref={containerRef} style={styles.container}>
       {label ? <div style={styles.label}>{label}</div> : null}
       
       <motion.button
         layout="size"
-        layoutDependency={[value, isOpen]}
-        transition={morphTransition}
         ref={triggerRef}
         style={styles.trigger}
         onPointerDown={(e) => {
@@ -465,22 +500,20 @@ const Select = <T extends string = string>({ label, value, onChange, options, st
         whileTap={{ scale: 0.995 }}
         type="button"
       >
-        <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatePresence mode="wait">
           <motion.div
             key={value}
-            layout="position"
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            exit={{ scale: 0.9 }}
+            initial={{ opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, scale: 0.9, filter: 'blur(4px)' }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-            style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'], color: currentOption ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2], minWidth: 0 }}
+            style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'], opacity: currentOption ? 1 : 0.5 }}
           >
             {currentIcon && <i className={`ph-bold ${currentIcon}`} style={{ fontSize: '18px' }} />}
             <span>{currentLabel}</span>
           </motion.div>
         </AnimatePresence>
         <motion.span
-          layout="position"
           animate={{ rotate: isOpen ? 180 : 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
           style={{ display: 'flex', alignItems: 'center' }}
@@ -509,7 +542,6 @@ const Select = <T extends string = string>({ label, value, onChange, options, st
         document.body
       )}
     </motion.div>
-    </MorphGroup>
   );
 };
 

@@ -24,8 +24,6 @@ const TokenBadge: React.FC<TokenBadgeProps> = React.memo(({ label, variant, x, y
 
   return (
     <motion.div
-      layout="size"
-      layoutDependency={label}
       drag
       dragMomentum={false}
       style={{ 
@@ -51,8 +49,8 @@ const TokenBadge: React.FC<TokenBadgeProps> = React.memo(({ label, variant, x, y
         boxShadow: theme.effects['Effect.Shadow.Drop.1'],
         zIndex: 12,
       }}
-      initial={{ scale: 0.8 }}
-      animate={{ scale: 1 }}
+      initial={{ scale: 0.8, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
       transition={{ delay, type: 'spring' }}
       whileDrag={{ cursor: 'grabbing', scale: 1.1 }}
     >

@@ -258,10 +258,10 @@ const StagedButton = React.forwardRef<HTMLButtonElement, StagedButtonProps>(({
 
   const getSizeStyles = () => {
     switch (size) {
-      case 'S': return { minHeight: theme.space['Space.5XL'], minWidth: theme.space['Space.5XL'], height: 'auto', width: 'auto', maxWidth: '100%', padding: `${theme.space['Space.S']} ${theme.space['Space.L']}`, ...theme.Type.Readable.Label.S };
-      case 'L': return { minHeight: theme.height['Height.L'], minWidth: theme.height['Height.L'], height: 'auto', width: 'auto', maxWidth: '100%', padding: `${theme.space['Space.L']} ${theme.space['Space.2XL']}`, ...theme.Type.Readable.Label.L };
+      case 'S': return { height: theme.height['Height.XS'], padding: `0 ${theme.space['Space.M']}`, ...theme.Type.Readable.Label.S };
+      case 'L': return { height: theme.height['Height.L'], padding: `0 ${theme.space['Space.XL']}`, ...theme.Type.Readable.Label.L };
       case 'M': 
-      default: return { minHeight: theme.space['Space.5XL'], minWidth: theme.space['Space.5XL'], height: 'auto', width: 'auto', maxWidth: '100%', padding: `${theme.space['Space.M']} ${theme.space['Space.XL']}`, ...theme.Type.Readable.Label.M };
+      default: return { height: theme.height['Height.M'], padding: `0 ${theme.space['Space.L']}`, ...theme.Type.Readable.Label.M };
     }
   };
 
@@ -314,9 +314,7 @@ const StagedButton = React.forwardRef<HTMLButtonElement, StagedButtonProps>(({
     pointerEvents: 'none',
     userSelect: 'none',
     width: '100%',
-    flexWrap: 'wrap',
-    overflowWrap: 'anywhere',
-    minWidth: 0,
+    whiteSpace: 'nowrap',
   };
 
   // 3D Debug Colors

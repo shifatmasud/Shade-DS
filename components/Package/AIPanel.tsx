@@ -11,7 +11,6 @@ import { MetaButtonProps } from '../../types/index.tsx';
 import { PaperPlaneTilt, Robot, User, X, Copy } from 'phosphor-react';
 import { AnimatedCheckIcon } from '../Core';
 import CustomScrollbar from '../Core/CustomScrollbar.tsx';
-import { Morph, MorphGroup, MorphExpand } from '../Core/Morph.tsx';
 
 const allComponents = import.meta.glob('../../components/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const hooks = import.meta.glob('../../hooks/**/*.tsx', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -187,7 +186,6 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
         }}
       >
         <CustomScrollbar>
-          <MorphGroup>
           <div
             ref={scrollRef}
             style={{
@@ -198,9 +196,8 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
             }}
           >
             {messages.map((msg, i) => (
-              <Morph
+              <div
                 key={i}
-                layoutDependency={[messages.length, isLoading]}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
@@ -233,8 +230,7 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
                 }}>
                   {msg.text}
                 </div>
-                <motion.button
-                  layout="position"
+                <button
                   onClick={() => handleCopy(msg.text, i)}
                   style={{
                     background: 'none',
@@ -243,8 +239,6 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
                     color: theme.Color.Base.Content[3],
                     opacity: 0.5,
                     padding: `${theme.space['Space.2XS']} ${theme.space['Space.XS']}`,
-                    minHeight: theme.space['Space.5XL'],
-                    minWidth: theme.space['Space.5XL'],
                     display: 'flex',
                     alignItems: 'center',
                     gap: theme.space['Space.XS'],
@@ -252,13 +246,13 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
                     marginTop: `calc(-1 * ${theme.space['Space.2XS']})`,
                   }}
                 >
-                  <AnimatePresence mode="popLayout" initial={false}>
+                  <AnimatePresence mode="wait">
                     {copiedIndex === i ? (
                       <motion.div
                         key="copied"
-                        initial={{ scale: 0.8 }}
-                        animate={{ scale: 1 }}
-                        exit={{ scale: 0.8 }}
+                        initial={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
+                        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                        exit={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
                         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                         style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.XS'] }}
                       >
@@ -267,9 +261,9 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
                     ) : (
                       <motion.div
                         key="copy"
-                        initial={{ scale: 0.8 }}
-                        animate={{ scale: 1 }}
-                        exit={{ scale: 0.8 }}
+                        initial={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
+                        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                        exit={{ opacity: 0, scale: 0.8, filter: 'blur(4px)' }}
                         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                         style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.XS'] }}
                       >
@@ -277,18 +271,17 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </motion.button>
-              </Morph>
-            ))}
-            <MorphExpand open={isLoading}>
-              <div style={{ display: 'flex', gap: theme.space['Space.XS'], padding: theme.space['Space.2XS'] }}>
-                <motion.div animate={{ scale: [0.8, 1, 0.8] }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }} style={{ width: theme.space['Space.XS'], height: theme.space['Space.XS'], borderRadius: '50%', backgroundColor: theme.Color.Base.Content[3] }} />
-                <motion.div animate={{ scale: [0.8, 1, 0.8] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.2, ease: 'easeInOut' }} style={{ width: theme.space['Space.XS'], height: theme.space['Space.XS'], borderRadius: '50%', backgroundColor: theme.Color.Base.Content[3] }} />
-                <motion.div animate={{ scale: [0.8, 1, 0.8] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.4, ease: 'easeInOut' }} style={{ width: theme.space['Space.XS'], height: theme.space['Space.XS'], borderRadius: '50%', backgroundColor: theme.Color.Base.Content[3] }} />
+                </button>
               </div>
-            </MorphExpand>
+            ))}
+            {isLoading && (
+              <div style={{ display: 'flex', gap: theme.space['Space.XS'], padding: theme.space['Space.2XS'] }}>
+                <motion.div animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1, 0.8], filter: ['blur(2px)', 'blur(0px)', 'blur(2px)'] }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }} style={{ width: theme.space['Space.XS'], height: theme.space['Space.XS'], borderRadius: '50%', backgroundColor: theme.Color.Base.Content[3] }} />
+                <motion.div animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1, 0.8], filter: ['blur(2px)', 'blur(0px)', 'blur(2px)'] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.2, ease: 'easeInOut' }} style={{ width: theme.space['Space.XS'], height: theme.space['Space.XS'], borderRadius: '50%', backgroundColor: theme.Color.Base.Content[3] }} />
+                <motion.div animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1, 0.8], filter: ['blur(2px)', 'blur(0px)', 'blur(2px)'] }} transition={{ repeat: Infinity, duration: 1.5, delay: 0.4, ease: 'easeInOut' }} style={{ width: theme.space['Space.XS'], height: theme.space['Space.XS'], borderRadius: '50%', backgroundColor: theme.Color.Base.Content[3] }} />
+              </div>
+            )}
           </div>
-          </MorphGroup>
         </CustomScrollbar>
       </div>
 
@@ -323,7 +316,6 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
             outline: 'none',
             resize: 'none',
             maxHeight: theme.space['Space.11XL'] || '150px',
-            minHeight: theme.space['Space.5XL'],
             lineHeight: '1.4',
           }}
         />
@@ -331,8 +323,8 @@ const AIPanel: React.FC<AIPanelProps> = ({ stagedProps, onUpdateState, apiKey })
           onClick={handleSend}
           disabled={isLoading || !input.trim()}
           style={{
-            width: theme.space['Space.5XL'],
-            height: theme.space['Space.5XL'],
+            width: theme.space['Space.2XL'],
+            height: theme.space['Space.2XL'],
             borderRadius: theme.radius['Radius.M'],
             backgroundColor: theme.Color.Base.Content[1],
             color: theme.Color.Base.Surface[1],

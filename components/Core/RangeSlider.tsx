@@ -8,7 +8,6 @@ import { type MotionValue, motion, useVelocity, useTransform, AnimatePresence, u
 import { useTheme } from '../../Theme.tsx';
 import AnimatedCounter from './sub-components/AnimatedCounter.tsx';
 import { playSound } from '../../services/soundService';
-import { Morph, MorphPosition, morphTransition } from './Morph.tsx';
 
 /**
  * 🛠️ ValueDisplay Sub-component
@@ -51,16 +50,9 @@ const ValueDisplay: React.FC<ValueDisplayProps> = React.memo(({
   onStartEdit,
 }) => {
   return (
-    <motion.div layout="size" layoutDependency={isEditing} transition={morphTransition} style={numberInputContainerStyle}>
-      <AnimatePresence mode="popLayout" initial={false}>
+    <div style={numberInputContainerStyle}>
       {isEditing ? (
-        <motion.input
-          key="edit"
-          layout="position"
-          initial={{ scale: 0.9 }}
-          animate={{ scale: 1 }}
-          exit={{ scale: 0.9 }}
-          transition={morphTransition}
+        <input
           type="number"
           min={min}
           max={max}
@@ -73,22 +65,15 @@ const ValueDisplay: React.FC<ValueDisplayProps> = React.memo(({
           style={inputStyle}
         />
       ) : (
-        <motion.div
-          key="value"
-          layout="position"
-          initial={{ scale: 0.9 }}
-          animate={{ scale: 1 }}
-          exit={{ scale: 0.9 }}
-          transition={morphTransition}
+        <div
           style={animatedCounterWrapperStyle}
           onClick={onStartEdit}
         >
           {/* Animated counter stays completely preserved here & receives displayValue directly */}
           <AnimatedCounter value={displayValue} useFormatting={false} decimals={decimals} />
-        </motion.div>
+        </div>
       )}
-      </AnimatePresence>
-    </motion.div>
+    </div>
   );
 });
 
@@ -301,7 +286,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
 
   const numberInputContainerStyle: React.CSSProperties = {
     width: theme.space['Space.7XL'],
-    height: theme.space['Space.5XL'], // >=48 touch target
+    height: theme.space['Space.XL'],
     position: 'relative',
     ...theme.Type.Readable.Body.M,
     textAlign: 'center',
@@ -314,7 +299,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
     boxSizing: 'border-box',
     padding: `0 ${theme.space['Space.XS']}`,
     borderRadius: theme.radius['Radius.S'],
-    ...theme.border.getBorder1px(theme.Color.Base.Surface[3]),
+    border: `1px solid ${theme.Color.Base.Surface[3]}`,
     backgroundColor: theme.Color.Base.Surface[2],
     color: 'inherit',
     fontFamily: 'inherit',
@@ -341,7 +326,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
     padding: `${theme.space['Space.XS']} ${theme.space['Space.S']}`,
     borderRadius: theme.radius['Radius.S'],
     ...theme.Type.Expressive.Data,
-    fontWeight: theme.Type.Readable.Title.S.fontWeight,
+    fontWeight: 600,
     whiteSpace: 'nowrap',
     pointerEvents: 'none',
     boxShadow: theme.effects['Effect.Shadow.Drop.2'],
@@ -374,21 +359,19 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
   };
 
   return (
-    <Morph layout="size" layoutDependency={[label, isEditing]}>
-      <motion.label layout="position" style={{ ...theme.Type.Readable.Label.S, display: 'block', marginBottom: theme.space['Space.S'], color: theme.Color.Base.Content[2] }}>
+    <div>
+      <label style={{ ...theme.Type.Readable.Label.S, display: 'block', marginBottom: theme.space['Space.S'], color: theme.Color.Base.Content[2] }}>
         {label}
-      </motion.label>
-
-      <MorphPosition style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'] }}>
+      </label>
+      
+      <div style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'] }}>
         
         {/* Custom Track */}
-        <motion.div
-            layout="position"
-            transition={morphTransition}
+        <div 
             ref={trackRef}
-            style={{
-                flex: 1,
-                height: theme.space['Space.5XL'], // >=48 hit area, visual track centred
+            style={{ 
+                flex: 1, 
+                height: theme.space['Space.2XL'], // Increased hit area
                 display: 'flex', 
                 alignItems: 'center', 
                 cursor: 'pointer',
@@ -440,9 +423,9 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                     <AnimatePresence>
                         {(isDragging || isHovered) && (
                             <motion.div
-                                initial={{ scale: 0.8, rotate: 0 }}
-                                animate={{ scale: 1 }}
-                                exit={{ scale: 0.8 }}
+                                initial={{ opacity: 0, y: 12, scale: 0.8, rotate: 0 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 12, scale: 0.8 }}
                                 transition={tactileSpring}
                                 style={{
                                     ...tooltipStyle,
@@ -469,7 +452,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                             width: theme.space['Space.L'], // Approximated from 18px
                             height: theme.space['Space.L'],
                             backgroundColor: theme.Color.Base.Surface[1],
-                            ...theme.border.getOutline2px(theme.Color.Accent.Surface[1]),
+                            border: `2px solid ${theme.Color.Accent.Surface[1]}`,
                             borderRadius: '50%',
                             boxShadow: theme.effects['Effect.Shadow.Drop.1'],
                             position: 'relative'
@@ -477,7 +460,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                     />
                 </motion.div>
             </div>
-        </motion.div>
+        </div>
 
         {/* Number Input */}
         <ValueDisplay
@@ -499,8 +482,8 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
             setIsEditing(true);
           }}
         />
-      </MorphPosition>
-    </Morph>
+      </div>
+    </div>
   );
 };
 

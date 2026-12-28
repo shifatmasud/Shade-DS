@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Morph, MorphPosition, MorphExpand } from './Morph.tsx';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Plus } from 'phosphor-react';
 import { useTheme } from '../../Theme.tsx';
 import { playSound } from '../../services/soundService';
@@ -20,7 +19,6 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
     marginBottom: theme.space['Space.S'],
     borderRadius: theme.radius['Radius.M'],
     width: '100%',
-    position: 'relative',
   };
 
   const headerStyle: React.CSSProperties = {
@@ -31,8 +29,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
     cursor: 'pointer',
     userSelect: 'none',
     backgroundColor: 'transparent',
-    minHeight: theme.space['Space.5XL'],
-    boxSizing: 'border-box',
+    transition: `all ${theme.time['Time.2x']} ease`,
     borderRadius: theme.radius['Radius.M'],
   };
 
@@ -41,8 +38,8 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
     color: isHovered || isOpen ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2],
     textTransform: 'uppercase',
     letterSpacing: '0.08em',
-    fontWeight: theme.Type.Readable.Title.S.fontWeight,
-    // Zero fade: no color/background transition on the card.
+    fontWeight: 600,
+    transition: `color ${theme.time['Time.2x']} ease`,
   };
 
   const contentWrapperStyle: React.CSSProperties = {
@@ -51,25 +48,9 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
   };
 
   return (
-    <Morph layout="size" layoutDependency={isOpen} data-hover-row data-hover-card style={containerStyle}>
-      {/* Expandable card: the ONE shared HoverPillRows StateLayer
-          covers this whole card (header + expanded body), clipped
-          to the card radius, never just the button/header row, so
-          data-hover-row lives on this container, not the header.
-          Morph = size + nested layout position, zero fade, header
-          min-height Space.5XL = 48px. Same component as Starfall. */}
-      <MorphPosition
-        role="button"
-        tabIndex={0}
-        aria-expanded={isOpen}
-        style={headerStyle}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            playSound('tick');
-            setIsOpen(!isOpen);
-          }
-        }}
+    <div style={containerStyle}>
+      <div 
+        style={headerStyle} 
         onClick={() => {
           playSound('tick');
           setIsOpen(!isOpen);
@@ -82,26 +63,49 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
         }}
         onPointerLeave={() => setIsHovered(false)}
       >
-        <motion.span layout="position" animate={{ color: titleStyle.color }} transition={{ duration: parseInt(theme.time['Time.2x']) / 1000 }} style={titleStyle}>{title}</motion.span>
+        <span style={titleStyle}>{title}</span>
         <motion.div
           layout="position"
           initial={false}
           animate={{ 
             rotate: isOpen ? 45 : 0,
             scale: isHovered ? 1.1 : 1,
-            color: isOpen ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2]
+            color: isOpen ? theme.Color.Base.Content[1] : theme.Color.Base.Content[3]
           }}
           transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
         >
           <Plus size={parseInt(theme.space['Space.L'])} weight="bold" />
         </motion.div>
-      </MorphPosition>
-      {/* Height only, fully opaque: ancestors/siblings morph in
-          flow both ways (MorphExpand, shared Core pattern). */}
-      <MorphExpand open={isOpen} style={contentWrapperStyle}>
-        {children}
-      </MorphExpand>
-    </Morph>
+      </div>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          /* Masked slide: outer container handles height clip, inner handles vertical motion */
+          <motion.div
+            key="content"
+            layout="position"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ 
+              height: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+              opacity: { duration: 0.3, delay: 0.1 }
+            }}
+            style={{ overflow: 'hidden' }}
+          >
+            <motion.div
+              layout="position"
+              initial={{ y: -20 }}
+              animate={{ y: 0 }}
+              exit={{ y: -20 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              style={contentWrapperStyle}
+            >
+              {children}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 };
 

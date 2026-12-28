@@ -6,7 +6,6 @@ import React from 'react';
 import { useTheme } from '../../Theme.tsx';
 import { LogEntry as LogEntryType } from '../../types/index.tsx';
 import DoubleLayeredText from './sub-components/DoubleLayeredText.tsx';
-import { Morph, MorphPosition } from './Morph.tsx';
 
 interface LogEntryProps {
   log: LogEntryType;
@@ -48,26 +47,26 @@ const LogEntry: React.FC<LogEntryProps> = ({ log, active = true, onComplete }) =
   const { tag, ...typeStyles } = theme.Type.Expressive.Data;
 
   return (
-    <Morph layoutDependency={log.message} style={{
-        display: 'flex',
-        gap: theme.space['Space.M'],
+    <div style={{ 
+        display: 'flex', 
+        gap: '12px', 
         alignItems: 'flex-start',
-        padding: `${theme.space['Space.XS']} 0`,
-        // Single-edge custom divider (Theme.tsx technique), softened.
-        boxShadow: `0 2px 1px -1px ${theme.Color.Base.Surface[3]}33, inset 0 -2px 1px -1px ${theme.Color.Base.Surface[3]}33`,
+        padding: '4px 0',
+        borderBottom: `1px solid ${theme.Color.Base.Surface[3]}33`, // Subtle separator
         ...theme.Type.Readable.Label.S, 
         lineHeight: '1.6',
         width: '100%'
     }}>
-      <MorphPosition style={{
-          color: theme.Color.Base.Content[2],
-          flexShrink: 0,
-          fontVariantNumeric: 'tabular-nums'
+      <span style={{ 
+          color: theme.Color.Base.Content[3], 
+          flexShrink: 0, 
+          opacity: 0.6,
+          fontVariantNumeric: 'tabular-nums' 
       }}>
           {log.timestamp}
-      </MorphPosition>
-      <MorphPosition style={{
-          color: getLogColor(log.message),
+      </span>
+      <span style={{ 
+          color: getLogColor(log.message), 
           wordBreak: 'break-word',
           flex: 1
       }}>
@@ -79,8 +78,8 @@ const LogEntry: React.FC<LogEntryProps> = ({ log, active = true, onComplete }) =
             active={active}
             onComplete={onComplete}
           />
-      </MorphPosition>
-    </Morph>
+      </span>
+    </div>
   );
 };
 

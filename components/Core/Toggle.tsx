@@ -6,7 +6,6 @@ import React, { useEffect } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../Theme.tsx';
 import { playSound } from '../../services/soundService';
-import { Morph, morphTransition } from './Morph.tsx';
 
 interface ToggleProps {
   label: string;
@@ -28,17 +27,6 @@ const Toggle: React.FC<ToggleProps> = ({ label, isOn, onToggle }) => {
 
   const scaleX = useTransform(springX, [0, 8, 16], [1, 1.75, 1]);
 
-  // >=48 hit area (Space.5XL); visual track stays 40x24 inside it.
-  const hitStyle: React.CSSProperties = {
-    minWidth: theme.space['Space.5XL'],
-    minHeight: theme.space['Space.5XL'],
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    flexShrink: 0,
-  };
-
   const trackStyle: React.CSSProperties = {
     width: '40px',
     height: '24px',
@@ -46,6 +34,7 @@ const Toggle: React.FC<ToggleProps> = ({ label, isOn, onToggle }) => {
     display: 'flex',
     alignItems: 'center',
     padding: '4px',
+    cursor: 'pointer',
     flexShrink: 0,
     position: 'relative',
     overflow: 'hidden',
@@ -63,20 +52,17 @@ const Toggle: React.FC<ToggleProps> = ({ label, isOn, onToggle }) => {
   };
 
   return (
-    <Morph layout="size" layoutDependency={[label, isOn]} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-      <motion.label layout="position" style={{ ...theme.Type.Readable.Label.S, color: theme.Color.Base.Content[2] }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+      <label style={{ ...theme.Type.Readable.Label.S, color: theme.Color.Base.Content[2] }}>
         {label}
-      </motion.label>
-      <motion.div
-        layout="position"
-        transition={morphTransition}
-        style={hitStyle}
+      </label>
+      <motion.div 
+        style={trackStyle} 
         onClick={() => {
           playSound('toggle');
           onToggle();
         }}
       >
-      <div style={trackStyle}>
         <AnimatePresence mode="popLayout">
           {isOn && (
             <motion.div
@@ -105,9 +91,8 @@ const Toggle: React.FC<ToggleProps> = ({ label, isOn, onToggle }) => {
             originY: 0.5 
           }}
         />
-      </div>
       </motion.div>
-    </Morph>
+    </div>
   );
 };
 
