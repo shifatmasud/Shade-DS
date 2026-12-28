@@ -218,10 +218,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
 
   const getSizeStyles = () => {
     switch (size) {
-      case 'S': return { minHeight: theme.height['Height.XS'], minWidth: theme.height['Height.XS'], padding: `${theme.space['Space.XS']} ${theme.space['Space.M']}`, ...theme.Type.Readable.Label.S };
-      case 'L': return { minHeight: theme.height['Height.L'], minWidth: theme.height['Height.L'], padding: `${theme.space['Space.M']} ${theme.space['Space.XL']}`, ...theme.Type.Readable.Label.L };
+      case 'S': return { minHeight: theme.height['Height.XS'], minWidth: theme.height['Height.XS'], padding: `${theme.space['Space.S']} ${theme.space['Space.L']}`, ...theme.Type.Readable.Label.S };
+      case 'L': return { minHeight: theme.height['Height.L'], minWidth: theme.height['Height.L'], padding: `${theme.space['Space.L']} ${theme.space['Space.2XL']}`, ...theme.Type.Readable.Label.L };
       case 'M': 
-      default: return { minHeight: theme.height['Height.M'], minWidth: theme.height['Height.M'], padding: `${theme.space['Space.S']} ${theme.space['Space.L']}`, ...theme.Type.Readable.Label.M };
+      default: return { minHeight: theme.height['Height.M'], minWidth: theme.height['Height.M'], padding: `${theme.space['Space.M']} ${theme.space['Space.XL']}`, ...theme.Type.Readable.Label.M };
     }
   };
 
