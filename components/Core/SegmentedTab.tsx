@@ -48,7 +48,7 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
               minWidth: theme.space['Space.5XL'],
               padding: `${theme.space['Space.S']} ${theme.space['Space.L']}`,
               backgroundColor: 'transparent',
-              border: 'none',
+              borderStyle: 'none',
               color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2],
               cursor: 'pointer',
               position: 'relative',
@@ -66,7 +66,7 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
                   inset: 0,
                   backgroundColor: theme.Color.Base.Surface[1],
                   borderRadius: `calc(${theme.radius['Radius.M']} - ${theme.space['Space.2XS']})`,
-                  border: 'none',
+                  borderStyle: 'none',
                   boxShadow: `${theme.effects['Effect.Shadow.Drop.1']}, ${theme.border.getBorder1px(theme.Color.Base.Surface[3]).boxShadow}`,
                   zIndex: -1,
                 }}
