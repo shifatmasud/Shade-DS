@@ -74,7 +74,7 @@
   pointer-events: none;
   animation: mwb-glow-spin calc(var(--shade-time-4x) * 20) linear infinite;
 }
-/* Wide halo (-12px inset, 16px blur, 0.55 opacity) — balanced soft bleed into #121212 */
+/* Wide halo (-12px inset, 16px blur, 0.55 opacity) — balanced soft bleed into the dark surface */
 .mwb-scale::before {
   inset: calc(-1 * var(--shade-space-m));
   filter: blur(var(--shade-space-l));
