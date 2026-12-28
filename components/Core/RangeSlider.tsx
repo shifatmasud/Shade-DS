@@ -299,7 +299,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
     boxSizing: 'border-box',
     padding: `0 ${theme.space['Space.XS']}`,
     borderRadius: theme.radius['Radius.S'],
-    border: `1px solid ${theme.Color.Base.Surface[3]}`,
+    ...theme.border.getBorder1px(theme.Color.Base.Surface[3]),
     backgroundColor: theme.Color.Base.Surface[2],
     color: 'inherit',
     fontFamily: 'inherit',
@@ -326,7 +326,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
     padding: `${theme.space['Space.XS']} ${theme.space['Space.S']}`,
     borderRadius: theme.radius['Radius.S'],
     ...theme.Type.Expressive.Data,
-    fontWeight: 600,
+    fontWeight: theme.Type.Readable.Title.S.fontWeight,
     whiteSpace: 'nowrap',
     pointerEvents: 'none',
     boxShadow: theme.effects['Effect.Shadow.Drop.2'],
@@ -452,7 +452,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                             width: theme.space['Space.L'], // Approximated from 18px
                             height: theme.space['Space.L'],
                             backgroundColor: theme.Color.Base.Surface[1],
-                            border: `2px solid ${theme.Color.Accent.Surface[1]}`,
+                            ...theme.border.getOutline2px(theme.Color.Accent.Surface[1]),
                             borderRadius: '50%',
                             boxShadow: theme.effects['Effect.Shadow.Drop.1'],
                             position: 'relative'
