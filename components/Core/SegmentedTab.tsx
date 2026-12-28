@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React from 'react';
+import React, { useId } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../../Theme.tsx';
 import { playSound } from '../../services/soundService';
@@ -15,6 +15,7 @@ interface SegmentedTabProps {
 
 const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick }) => {
   const { theme } = useTheme();
+  const instanceId = useId();
 
   return (
     <div style={{
@@ -60,7 +61,7 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
           >
             {isActive && (
               <motion.div
-                layoutId="segmented-tab-active"
+                layoutId={`segmented-active-${instanceId}`}
                 style={{
                   position: 'absolute',
                   inset: 0,

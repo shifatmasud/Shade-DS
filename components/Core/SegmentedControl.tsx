@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../../Theme';
 import { playSound } from '../../services/soundService';
@@ -17,6 +17,7 @@ interface SegmentedControlProps {
 
 const SegmentedControl: React.FC<SegmentedControlProps> = ({ items, activeId, onSelect }) => {
   const { theme } = useTheme();
+  const instanceId = useId();
 
   const containerStyle: React.CSSProperties = {
     display: 'flex',
@@ -85,7 +86,7 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({ items, activeId, on
             {isActive && (
               <motion.div
                 style={activeIndicatorStyle}
-                layoutId="activeSegment"
+                layoutId={`active-segment-${instanceId}`}
                 transition={{ type: 'spring', damping: 20, stiffness: 300 }}
               />
             )}

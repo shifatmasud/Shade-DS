@@ -14,6 +14,14 @@ const roots = cfg.roots?.length ? cfg.roots : ['src'];
 const tokenFiles = cfg.tokenFiles ?? [];
 const canonicalDirs = cfg.canonicalDirs ?? [];
 const allowlist = cfg.allowlist ?? [];
+const exclude = cfg.exclude ?? [];
+for (const e of exclude) {
+  if (!e.path || !e.reason) {
+    console.error(`design-lint: exclude entry missing path/reason: ${JSON.stringify(e)}`);
+    process.exit(2);
+  }
+}
+const excluded = (f) => exclude.some((e) => f === e.path || f.startsWith(e.path.replace(/\/?$/, '/')));
 for (const a of allowlist) {
   if (!a.rule || !a.path || !a.reason) {
     console.error(`design-lint: allowlist entry missing rule/path/reason: ${JSON.stringify(a)}`);
@@ -28,7 +36,7 @@ function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     const rel = relative(root, p).split(sep).join('/');
-    if (SKIP.test(rel)) continue;
+    if (SKIP.test(rel) || excluded(rel)) continue;
     if (statSync(p).isDirectory()) walk(p, out);
     else if (EXT.test(name)) out.push(rel);
   }
@@ -37,6 +45,33 @@ function walk(dir, out = []) {
 const isToken = (f) => tokenFiles.some((t) => f === t || f.endsWith('/' + t) || f.includes(t));
 const isCanonical = (f) => canonicalDirs.some((d) => f === d || f.startsWith(d.replace(/\/?$/, '/')));
 const allowed = (rule, f) => allowlist.some((a) => a.rule === rule && (f === a.path || f.startsWith(a.path)));
+
+// Whole-value reset only: none/0/0px (quoted TSX forms included).
+// '0px solid red' is a painted border, not a reset.
+const RESET = /^['"`]?(none|0|0px|0rem|0em)['"`]?$/;
+function borderViolation(line) {
+  const decl = /\b(border|outline)(?:-(?:top|right|bottom|left|width|style|color)|Top|Right|Bottom|Left|Width|Style|Color)?\s*:\s*([^,;}]+)/g;
+  for (const m of line.matchAll(decl)) {
+    const value = m[2].trim();
+    if (RESET.test(value)) continue;
+    if (/var\(--shade-|getBorder1px|getOutline2px|theme\.|transparent/.test(value)) continue;
+    return true;
+  }
+  return false;
+}
+const KNOWN_TOKENS = new Set([
+  ...['2XS','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL','11XL','12XL','13XL','14XL','Panel.Width','Panel.Height'].map((x) => `Space.${x}`),
+  ...['S','M','L','XL','Full'].map((x) => `Radius.${x}`),
+  ...['1x','2x','3x','4x','Subtle.1','Subtle.2'].map((x) => `Time.${x}`),
+  ...['XS','S','M','L','XL','Half'].map((x) => `Height.${x}`),
+  ...['Subtle','Light','Medium','High','Disabled','Hover','Pressed'].map((x) => `Opacity.${x}`),
+]);
+function unknownToken(line) {
+  for (const m of line.matchAll(/\['((?:Space|Radius|Time|Height|Opacity)\.[A-Za-z0-9.]+)'\]/g)) {
+    if (!KNOWN_TOKENS.has(m[1])) return true;
+  }
+  return false;
+}
 
 const RULES = [
   // 1 zero-fade: opacity/blur must never be animated. Constant opacity is fine.
@@ -52,7 +87,7 @@ const RULES = [
       (/button/i.test(line) && /\bheight\s*:\s*(?!auto\b|100%|var\(--shade-space-5xl|\d{2,3}px\s*\/\*)/.test(line) && /\bheight\s*:\s*([0-9]+)px/.test(line) && +line.match(/\bheight\s*:\s*([0-9]+)px/)[1] < 48) ||
       (/\bminHeight\s*:\s*([0-9]+)\b/.test(line) && /button/i.test(f) && +line.match(/\bminHeight\s*:\s*([0-9]+)\b/)[1] < 48) },
   { id: 'ripple-soft', hint: 'ripple = soft filled circle, scale-only, no border ring',
-    test: (line, f) => /ripple/i.test(f + line) && /border(Width)?\s*:/.test(line) && !/border\s*:\s*(none|0)\b/.test(line) },
+    test: (line, f) => /ripple/i.test(f + line) && borderViolation(line) },
   // 3 pill: search / hover / selected surfaces are Radius.Full.
   { id: 'pill', hint: 'search/hover/selected = pill, Radius.Full (9999)',
     test: (line) =>
@@ -69,27 +104,37 @@ const RULES = [
   { id: 'morph-layout', hint: 'morph layout via Framer Motion layout/LayoutGroup/AnimatePresence; no jumpcuts',
     test: (line) =>
       /transition\s*:\s*all\b/.test(line) ||
-      /transition[^;{}]*\b(max-height|height|width|top|left|margin|padding)\b/.test(line) && !/layout/.test(line) },
+      (/transition[^;{}]*\b(max-height|height|width|top|left|margin|padding)\b/.test(line) && !/layout/.test(line)) ||
+      (/\b(animate|whileHover|whileTap)\s*=\s*\{\{[^}]*\b(width|height|top|left|margin|padding)\s*:/.test(line) && !/\b(width|height)\s*:\s*('auto'|\"auto\"|0)/.test(line)) ||
+      /<AnimatePresence\s+mode=["']sync["']/.test(line) },
   // 6 contrast: Content3 borders only, no opacity-dimmed text, type from tokens.
   { id: 'contrast', hint: 'Content1 primary, Content2 secondary, Content3 borders only; no dimmed text',
     test: (line, f) => !isToken(f) && (
       /\bcolor\s*:\s*[^;{}]*(Content\.?3|content-3|Content3)\b/.test(line) ||
-      /(label|text|title)[^;{}]*\bopacity\s*:\s*0\.[0-9]+/i.test(line)) },
+      /(label|text|title)[^;{}]*\bopacity\s*:\s*0\.[0-9]+/i.test(line) ||
+      // Wrong-role: Surface is background, never text (inverse badge on
+      // Content background on the same line is the sanctioned exception).
+      (/\bcolor\s*:[^;{}]*Surface\b/.test(line) && !/background[^;{}]*Content\b/.test(line))) },
   { id: 'typography-tokens', hint: 'typography from Theme.tsx tokens, no hardcoded fontSize/fontWeight',
     test: (line, f) => !isToken(f) && /\b(fontSize|fontWeight)\s*:\s*([0-9]+|'[0-9]+'|"[0-9]+")/.test(line) },
   // 7 reuse: no bespoke primitives / duplicate canonical components.
   { id: 'reuse', hint: 'reuse Shade-DS components exact; no bespoke button/input/select or duplicate canonical',
     test: (line, f) => !isCanonical(f) && (
-      /<(button|input|select)\b/.test(line) ||
+      /<(button|input|select|textarea)\b/.test(line) ||
       /\b(function|const|class)\s+(HoverPillRows|StateLayer|RippleLayer|Button)\b/.test(line)) },
   // 8 tokens: no hardcoded color / plain CSS border outside theme.
   { id: 'tokens-color', hint: 'colors from Theme.tsx tokens, no hardcoded hex/rgb/hsl',
     test: (line, f) => !isToken(f) && /(#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\()/.test(line) && !/url\(|href|fill\s*=\s*"currentColor"/.test(line) },
   { id: 'tokens-border', hint: 'borders only via Theme getBorder1px/getOutline2px, never plain CSS border',
-    test: (line, f) => !isToken(f) && /\bborder(-(top|right|bottom|left|width|color|style))?\s*:(?!\s*(none|0|0px)\b)/.test(line) && !/borderRadius/.test(line) },
+    test: (line, f) => !isToken(f) && borderViolation(line) },
+  { id: 'unknown-token', hint: 'token must exist in Theme.tsx (typo/removed token = error)',
+    test: (line, f) => !isToken(f) && unknownToken(line) },
   // 9 shared pill glide: one free layer, no per-row hover background.
   { id: 'shared-pill-glide', hint: 'one shared pill glides row to row; no per-row hover background/retrigger',
-    test: (line) => /:hover\s*\{[^}]*background/.test(line) || /hover:bg-/.test(line) },
+    test: (line, f) => /:hover\s*\{[^}]*background/.test(line) || /hover:bg-/.test(line) ||
+      // Canonical components must namespace layoutId per instance (useId /
+      // prop), else two instances crossfade/jump (Motion single-mount rule).
+      (isCanonical(f) && /layoutId\s*=\s*["'][^"']+["']/.test(line)) },
 ];
 
 export function lintText(text, file) {

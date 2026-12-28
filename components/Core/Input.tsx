@@ -7,27 +7,36 @@ import { useTheme } from '../../Theme.tsx';
 import { playSound, playTypingSound } from '../../services/soundService';
 
 interface InputProps {
-  label: string;
+  label?: string;
+  variant?: 'boxed' | 'row';
+  placeholder?: string;
+  ariaLabel?: string;
+  autoComplete?: string;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onPaste?: (e: React.ClipboardEvent<HTMLInputElement>) => void;
+  wrapperStyle?: React.CSSProperties;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   type?: string;
   style?: React.CSSProperties;
 }
 
-const Input: React.FC<InputProps> = ({ label, value, onChange, type = 'text', style }) => {
+const Input: React.FC<InputProps> = ({ label, variant = 'boxed', placeholder, ariaLabel, autoComplete, onKeyDown, onPaste, wrapperStyle, value, onChange, type = 'text', style }) => {
   const { theme } = useTheme();
 
   const baseInputStyle: React.CSSProperties = {
     width: '100%',
-    height: theme.height['Height.M'],
+    ...(variant === 'row'
+      ? { flex: 1, minWidth: 0, minHeight: theme.space['Space.5XL'], height: 'auto' as const }
+      : { height: theme.height['Height.M'] }),
     padding: `0 ${theme.space['Space.M']}`,
-    borderRadius: theme.radius['Radius.S'],
+    borderRadius: variant === 'row' ? theme.radius['Radius.L'] : theme.radius['Radius.S'],
     /* 
      * SHADE DSL REWRITE: Replaced 1px solid border with getBorder1px box shadow glow.
-     * To undo: replace the spread below with a plain 1px solid border in Surface[3].
+     * Plain CSS border is never used; Theme helper only.
      */
     ...theme.border.getBorder1px(theme.Color.Base.Surface[3]),
-    backgroundColor: theme.Color.Base.Surface[1],
+    backgroundColor: variant === 'row' ? theme.Color.Base.Surface[2] : theme.Color.Base.Surface[1],
     color: theme.Color.Base.Content[1],
     ...theme.Type.Readable.Body.M,
     outline: 'none',
@@ -35,8 +44,8 @@ const Input: React.FC<InputProps> = ({ label, value, onChange, type = 'text', st
   };
 
   return (
-    <div>
-      <label style={{ 
+    <div style={wrapperStyle}>
+      {label && <label style={{ 
         ...theme.Type.Readable.Label.S, 
         textTransform: 'uppercase',
         letterSpacing: '0.05em',
@@ -45,10 +54,15 @@ const Input: React.FC<InputProps> = ({ label, value, onChange, type = 'text', st
         color: theme.Color.Base.Content[2]
       }}>
         {label}
-      </label>
-      <input 
-        type={type} 
-        value={value} 
+      </label>}
+      <input
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        aria-label={ariaLabel ?? label}
+        autoComplete={autoComplete}
+        onKeyDown={onKeyDown}
+        onPaste={onPaste}
         onChange={(e) => {
           onChange(e);
           playTypingSound();

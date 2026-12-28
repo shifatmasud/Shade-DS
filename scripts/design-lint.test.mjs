@@ -16,6 +16,16 @@ const cases = [
   ['tokens-color', 'src/Page.tsx', "color: '#ff0000'", "color: Content1"],
   ['tokens-border', 'src/Page.tsx', "border: 1px solid red", "border: none"],
   ['shared-pill-glide', 'src/List.css', ".row:hover { background: blue }", ".row { background: transparent }"],
+  ['tokens-border', 'src/Page.tsx', "border: '0px solid red'", "border: 'none'"],
+  ['tokens-border', 'src/Page.tsx', 'borderWidth: 2', 'borderWidth: 0'],
+  ['tokens-border', 'src/Page.tsx', "outline: '1px solid red'", "outline: 'none'"],
+  ['tokens-border', 'src/Page.tsx', 'border-top: 1px solid red', 'border: none'],
+  ['ripple-soft', 'src/RippleLayer.tsx', "border: '2px solid red'", "border: 'none'"],
+  ['reuse', 'src/Page.tsx', '<textarea />', '<TextArea />'],
+  ['contrast', 'src/Label.tsx', 'color: theme.Color.Base.Surface[1]', 'color: theme.Color.Base.Content[1]'],
+  ['unknown-token', 'src/Page.tsx', "theme.space['Space.99XL']", "theme.space['Space.5XL']"],
+  ['morph-layout', 'src/Page.tsx', 'animate={{ width: 200 }}', "animate={{ height: 'auto' }}"],
+  ['shared-pill-glide', 'components/Core/Tab.tsx', 'layoutId="active"', 'layoutId={`active-${instanceId}`}'],
 ];
 let fail = 0;
 for (const [rule, file, bad, good] of cases) {

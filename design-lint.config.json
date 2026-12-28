@@ -1,7 +1,14 @@
 {
-  "roots": ["components/Core"],
-  "tokenFiles": ["Theme.tsx"],
-  "canonicalDirs": ["components/Core"],
+  "roots": [
+    "components",
+    "components/App"
+  ],
+  "tokenFiles": [
+    "Theme.tsx"
+  ],
+  "canonicalDirs": [
+    "components/Core"
+  ],
   "allowlist": [
     {
       "rule": "zero-fade",
@@ -22,6 +29,28 @@
       "rule": "morph-layout",
       "path": "components/Core/sub-components/ClickRipple/magnetic-water-button.css",
       "reason": "Exact Codrops DistortedButtonEffects #09 reference transition (0.45s ease-out) preserved verbatim per exact-code rule for the magnetic water button."
+    }
+  ],
+  "exclude": [
+    {
+      "path": "framer",
+      "reason": "Framer Component folders excluded per Shifat 2026-12-29; not linted."
+    },
+    {
+      "path": "components/Package",
+      "reason": "Demo/showcase packages, not imported by Starfall/pods real surfaces (verified 2026-12-29); fix on promotion to Core."
+    },
+    {
+      "path": "components/Section",
+      "reason": "Demo sections incl. protected Dock.tsx (Dock immunity); not imported by real surfaces."
+    },
+    {
+      "path": "components/Page",
+      "reason": "Demo pages (Home/Terminal showcase), not imported by real surfaces."
+    },
+    {
+      "path": "components/staged",
+      "reason": "Staged viewport/3D effect demos with intentional opacity/color effects; not real product surfaces."
     }
   ]
 }
