@@ -27,7 +27,7 @@ export interface RippleLayerProps {
 export default function RippleLayer({
   color,
   opacity = 0.15,
-  transition = { type: 'spring', stiffness: 40, damping: 20 },
+  transition,
   forced = false,
   parentRef,
   mode = 'parent'
@@ -38,7 +38,7 @@ export default function RippleLayer({
   const rect = useHostRect(activeTarget);
   const [ripples, setRipples] = useState<Ripple[]>([]);
 
-  const maxDiameter = rect ? Math.hypot(rect.width, rect.height) * 2.5 : 0;
+  const maxDiameter = rect ? Math.hypot(rect.width, rect.height) * 2 : 0;
 
   useHostEvents(activeTarget, {
     click: (e: MouseEvent) => {
@@ -62,17 +62,7 @@ export default function RippleLayer({
     pointerEvents: 'none',
   };
 
-  const effectiveTransition = useMemo(() => {
-    const base = typeof transition === 'object' && transition !== null ? transition : {};
-    return {
-      ...base,
-      opacity: {
-        duration: typeof base.duration === 'number' ? base.duration : 0.7,
-        ease: 'easeOut',
-        times: [0, 0.2, 1],
-      },
-    };
-  }, [transition]);
+  const effectiveTransition = useMemo(() => transition && typeof transition === 'object' && (transition as any).duration !== undefined || (transition as any)?.type ? transition : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }, [transition]);
 
   if (forced) {
     return (
@@ -93,17 +83,22 @@ export default function RippleLayer({
         {ripples.map((ripple) => (
           <motion.div
             key={ripple.id}
-            initial={{ width: 0, height: 0, opacity: 0, borderWidth: 0 }}
-            animate={{ width: maxDiameter, height: maxDiameter, opacity: [opacity * 0.5, opacity, 0], borderWidth: 80 }}
-            exit={{ opacity: 0 }}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 1 }}
             style={{
               position: 'absolute',
               top: ripple.y,
               left: ripple.x,
+              width: maxDiameter,
+              height: maxDiameter,
+              x: '-50%',
+              y: '-50%',
               borderRadius: '50%',
-              transform: 'translate(-50%, -50%)',
-              borderColor: color as any,
-              borderStyle: 'solid',
+              backgroundColor: color as any,
+              WebkitMaskImage: 'radial-gradient(circle, black 55%, transparent 72%)',
+              maskImage: 'radial-gradient(circle, black 55%, transparent 72%)',
+              opacity,
             }}
             transition={effectiveTransition}
             onAnimationComplete={() => setRipples(prev => prev.filter(r => r.id !== ripple.id))}
