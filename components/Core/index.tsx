@@ -19,5 +19,5 @@ export { default as TextArea } from './TextArea.tsx';
 export { default as ThemeToggleButton } from './ThemeToggleButton.tsx';
 export { default as Toggle } from './Toggle.tsx';
 export { HoverPillRows, HoverLayerGroup } from './HoverPillRows.tsx';
-export { Morph, MorphPosition, MorphGroup, MorphExpand, morphTransition, morphExpandTransition } from './Morph.tsx';
+export { Morph, MorphPosition, MorphGroup, MorphExpand, MorphPageSwap, morphTransition, morphExpandTransition, morphDepartTransition } from './Morph.tsx';
 export { default as SegmentedControl } from './SegmentedControl.tsx';

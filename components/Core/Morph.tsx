@@ -21,6 +21,14 @@
  *   no blur, no masked slide (same recipe as Core Accordion).
  *   While open, content that changes height re-animates to the new
  *   `auto` height instead of snapping.
+ * - `MorphPageSwap` is a whole page/view replacement: exactly ONE
+ *   page is mounted at any frame (`mode="wait"`). `popLayout`/`sync`
+ *   keep the outgoing and incoming pages mounted together, and with
+ *   zero fade both are fully opaque passing through each other —
+ *   that double-page overlap is the bug this removes. Flow pages
+ *   height-collapse then height-expand in flow (ancestors/siblings
+ *   morph); `fill` pages keep the stage size and settle with the
+ *   same scale + Space.S offset, sequentially, never overlapping.
  *
  * Timing reuses existing Shade motion: layout spring = Button /
  * SegmentedTab spring (400/32); expand = Theme Time.3x (300ms)
@@ -47,6 +55,15 @@ export const morphExpandTransition: Transition = {
   duration: 0.3,
   ease: [0.34, 1.25, 0.64, 1],
 };
+
+/** Theme.tsx Time.Subtle.2 = 250ms, easeInBackSoft (departure). */
+export const morphDepartTransition: Transition = {
+  duration: 0.25,
+  ease: [0.36, 0, 0.66, -0.25],
+};
+
+/** Theme.tsx Space.S = 8px page settle offset. */
+const pageOffset = 8;
 
 const instant: Transition = { duration: 0 };
 
@@ -130,6 +147,49 @@ export const MorphExpand: React.FC<MorphExpandProps> = ({ open, style, children 
           <MorphPosition style={style}>{children}</MorphPosition>
         </motion.div>
       )}
+    </AnimatePresence>
+  );
+};
+
+export interface MorphPageSwapProps {
+  /** Identity of the visible page; changing it swaps pages. */
+  activeKey: string;
+  /**
+   * Page fills a fixed stage (flex:1): the stage size never changes,
+   * so the swap settles scale/offset sequentially at constant size.
+   * Omit for flow pages: old height collapses, new height expands,
+   * pushing ancestors/siblings frame by frame.
+   */
+  fill?: boolean;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}
+
+export const MorphPageSwap: React.FC<MorphPageSwapProps> = ({ activeKey, fill, style, children }) => {
+  const reducedMotion = useReducedMotion();
+  const [settledKey, setSettledKey] = React.useState(activeKey);
+  const settled = settledKey === activeKey;
+  return (
+    <AnimatePresence initial={false} mode="wait">
+      <motion.div
+        key={activeKey}
+        data-morph-page={activeKey}
+        initial={reducedMotion ? false : fill ? { scale: 0.99, y: pageOffset } : { height: 0 }}
+        animate={fill
+          ? { scale: 1, y: 0, transition: reducedMotion ? instant : morphExpandTransition }
+          : { height: 'auto', transition: reducedMotion ? instant : { height: morphExpandTransition } }}
+        exit={reducedMotion
+          ? { scale: 1, y: 0, height: fill ? undefined : 0, transition: instant }
+          : fill
+            ? { scale: 0.99, y: -pageOffset, transition: morphDepartTransition }
+            : { height: 0, transition: { height: morphDepartTransition } }}
+        onAnimationComplete={() => setSettledKey(activeKey)}
+        style={fill
+          ? { flex: 1, minHeight: 0, minWidth: 0, display: 'flex', flexDirection: 'column', ...style }
+          : { minWidth: 0, overflow: settled ? 'visible' : 'hidden', ...style }}
+      >
+        {fill ? children : <MorphPosition>{children}</MorphPosition>}
+      </motion.div>
     </AnimatePresence>
   );
 };
