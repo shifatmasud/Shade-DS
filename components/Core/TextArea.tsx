@@ -24,7 +24,7 @@ const TextArea: React.FC<TextAreaProps> = ({ value, onChange, onFocus, onBlur, s
     backgroundColor: theme.Color.Base.Surface[3],
     padding: theme.space['Space.M'],
     borderRadius: theme.radius['Radius.M'],
-    border: 'none',
+    borderStyle: 'none',
     color: theme.Color.Base.Content[1],
     resize: 'none',
     outline: 'none',
