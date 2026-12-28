@@ -9,6 +9,7 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
+    "design-lint": "node scripts/design-lint.mjs",
     "tunnel:status": "bash plugins/remote-mcp-host/mcp-tunnel.sh status",
     "tunnel:renew": "bash plugins/remote-mcp-host/mcp-tunnel.sh renew"
   },
