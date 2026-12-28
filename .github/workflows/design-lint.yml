@@ -1,0 +1,14 @@
+name: design-lint
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  design-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/design-lint.test.mjs && node scripts/design-lint.mjs
