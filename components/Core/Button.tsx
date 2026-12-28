@@ -163,9 +163,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
     const emptyShadow = '0 0 0 rgba(0,0,0,0)';
     
     // Maintain glow as long as showGlow is true OR isSuccess is true
-    if (isSuccess || showGlow) {
-      return `0 0 24px ${theme.Color.Success.Surface['1']}, 0 0 6px ${theme.Color.Success.Content['1']}`;
-    }
+    // No success glow (2026-12-22): halo clipped at scroller edges.
 
     switch (variant) {
       case 'primary':
@@ -216,12 +214,19 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
     }
   };
 
+  // Auto >=48x48 (Space.5XL), Shade padding, height/width auto so long
+  // labels grow instead of cutting off. Icon-only gets no pill padding
+  // or the icon is crushed under border-box (matches Starfall Button).
+  const isIconOnly = !label && ((Boolean(icon) && !children) ||
+    (React.Children.count(children) === 1 && React.isValidElement(children) &&
+      children.type !== 'span' && children.type !== 'div' && children.type !== React.Fragment));
   const getSizeStyles = () => {
+    const pad = (y: string, x: string) => (isIconOnly ? 0 : `${y} ${x}`);
     switch (size) {
-      case 'S': return { minHeight: theme.space['Space.5XL'], minWidth: theme.space['Space.5XL'], padding: `${theme.space['Space.S']} ${theme.space['Space.L']}`, ...theme.Type.Readable.Label.S };
-      case 'L': return { minHeight: theme.height['Height.L'], minWidth: theme.height['Height.L'], padding: `${theme.space['Space.L']} ${theme.space['Space.2XL']}`, ...theme.Type.Readable.Label.L };
-      case 'M': 
-      default: return { minHeight: theme.space['Space.5XL'], minWidth: theme.space['Space.5XL'], padding: `${theme.space['Space.M']} ${theme.space['Space.XL']}`, ...theme.Type.Readable.Label.M };
+      case 'S': return { minHeight: theme.space['Space.5XL'], minWidth: theme.space['Space.5XL'], padding: pad(theme.space['Space.S'], theme.space['Space.L']), ...theme.Type.Readable.Label.S };
+      case 'L': return { minHeight: theme.height['Height.L'], minWidth: theme.height['Height.L'], padding: pad(theme.space['Space.L'], theme.space['Space.2XL']), ...theme.Type.Readable.Label.L };
+      case 'M':
+      default: return { minHeight: theme.space['Space.5XL'], minWidth: theme.space['Space.5XL'], padding: pad(theme.space['Space.M'], theme.space['Space.XL']), ...theme.Type.Readable.Label.M };
     }
   };
 

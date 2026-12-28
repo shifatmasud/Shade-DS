@@ -423,9 +423,9 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                     <AnimatePresence>
                         {(isDragging || isHovered) && (
                             <motion.div
-                                initial={{ opacity: 0, y: 12, scale: 0.8, rotate: 0 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 12, scale: 0.8 }}
+                                initial={{ scale: 0.8, rotate: 0 }}
+                                animate={{ scale: 1 }}
+                                exit={{ scale: 0.8 }}
                                 transition={tactileSpring}
                                 style={{
                                     ...tooltipStyle,

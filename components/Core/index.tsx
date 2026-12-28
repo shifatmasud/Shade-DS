@@ -18,3 +18,4 @@ export { default as SuccessLayer } from './sub-components/SuccessLayer.tsx';
 export { default as TextArea } from './TextArea.tsx';
 export { default as ThemeToggleButton } from './ThemeToggleButton.tsx';
 export { default as Toggle } from './Toggle.tsx';
+export { HoverPillRows, HoverLayerGroup } from './HoverPillRows.tsx';

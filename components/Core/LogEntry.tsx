@@ -58,9 +58,8 @@ const LogEntry: React.FC<LogEntryProps> = ({ log, active = true, onComplete }) =
         width: '100%'
     }}>
       <span style={{ 
-          color: theme.Color.Base.Content[3], 
-          flexShrink: 0, 
-          opacity: 0.6,
+          color: theme.Color.Base.Content[2],
+          flexShrink: 0,
           fontVariantNumeric: 'tabular-nums' 
       }}>
           {log.timestamp}

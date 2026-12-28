@@ -9,7 +9,8 @@ import { useHost, useHostEvents, useHostRect } from '../../../hooks/useHost.ts';
 /**
  * Hover StateLayer grow/shrink = scale ONLY (Shifat 2026-12-27):
  * fixed-diameter circle, constant opacity, zero opacity animation,
- * no width/height animation.
+ * no width/height animation. 300ms (Theme Time.3x): ease-out grow,
+ * ease-in shrink — same shared timing as HoverPillRows/Select.
  */
 
 
@@ -35,7 +36,7 @@ export interface StateLayerProps {
 export default function StateLayer({
   color,
   opacity = 0.1,
-  transition = { duration: 1.05, ease: 'easeInOut' },
+  transition,
   forced = false,
   parentRef,
   mode = 'parent'
@@ -53,9 +54,9 @@ export default function StateLayer({
   const maxDiameter = rect ? Math.hypot(rect.width, rect.height) * 2 : 0;
 
   useHostEvents(activeTarget, {
-    pointerenter: () => {
+    pointerenter: (e: PointerEvent) => {
       if (activeTarget?.getAttribute('disabled') !== null) return;
-      setIsActive(true);
+      if (e.pointerType !== 'touch') setIsActive(true);
     },
     pointerleave: () => setIsActive(false),
     pointermove: (e: PointerEvent) => {
@@ -63,24 +64,14 @@ export default function StateLayer({
       const r = activeTarget.getBoundingClientRect();
       setMousePos({ x: e.clientX - r.left, y: e.clientY - r.top });
     },
-    touchmove: (e: TouchEvent) => {
-      if (!activeTarget || activeTarget.getAttribute('disabled') !== null) return;
-      if (e.cancelable) e.preventDefault();
-      const touch = e.touches[0];
-      if (touch) {
-        const r = activeTarget.getBoundingClientRect();
-        const x = touch.clientX - r.left;
-        const y = touch.clientY - r.top;
-        const isInside = x >= 0 && x <= r.width && y >= 0 && y <= r.height;
-        setIsActive(isInside);
-        if (isInside) setMousePos({ x, y });
-      }
-    },
     pointerdown: (e: PointerEvent) => {
       if (!activeTarget || activeTarget.getAttribute('disabled') !== null) return;
       const r = activeTarget.getBoundingClientRect();
       setMousePos({ x: e.clientX - r.left, y: e.clientY - r.top });
-    }
+      setIsActive(true);
+    },
+    pointerup: (e: PointerEvent) => { if (e.pointerType === 'touch') setIsActive(false); },
+    pointercancel: () => setIsActive(false)
   });
 
   useEffect(() => {
@@ -100,7 +91,7 @@ export default function StateLayer({
     overflow: 'hidden',
     borderRadius: 'inherit',
     pointerEvents: 'none',
-    touchAction: 'none',
+    touchAction: 'pan-y',
   };
 
   if (forced) {
@@ -141,7 +132,7 @@ export default function StateLayer({
               initial={{ scale: 0 }}
               animate={{ scale: layer.isActive ? 1 : 0 }}
               exit={{ scale: 0 }}
-              transition={transition}
+              transition={transition || (layer.isActive ? { duration: 0.3, ease: [0.22, 1, 0.36, 1] } : { duration: 0.3, ease: [0.4, 0, 1, 1] })}
               onAnimationComplete={() => { if (!layer.isActive) setLayers(prev => prev.filter(l => l.id !== layer.id)); }}
             />
           );

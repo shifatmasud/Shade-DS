@@ -68,10 +68,10 @@ export default function RippleLayer({
     return (
       <div style={containerStyle}>
         <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: opacity, scale: 1 }}
+          initial={{ scale: 0.98 }}
+          animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          style={{ width: '100%', height: '100%', backgroundColor: color as any, pointerEvents: 'none' }}
+          style={{ width: '100%', height: '100%', backgroundColor: color as any, pointerEvents: 'none', opacity }}
         />
       </div>
     );

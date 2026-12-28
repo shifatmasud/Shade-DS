@@ -37,9 +37,9 @@ const ThemeToggleButton = () => {
   };
   
   const iconVariants = {
-    hidden: { opacity: 0, rotate: -90, scale: 0.5, filter: 'blur(4px)' },
-    visible: { opacity: 1, rotate: 0, scale: 1, filter: 'blur(0px)' },
-    exit: { opacity: 0, rotate: 90, scale: 0.5, filter: 'blur(4px)' },
+    hidden: { rotate: -90, scale: 0.5 },
+    visible: { rotate: 0, scale: 1 },
+    exit: { rotate: 90, scale: 0.5 },
   };
   
   const styles: { [key: string]: React.CSSProperties } = {
@@ -47,8 +47,11 @@ const ThemeToggleButton = () => {
       position: 'absolute',
       top: theme.space['Space.L'],
       right: theme.space['Space.L'],
-      width: theme.space['Space.4XL'],
-      height: theme.space['Space.4XL'],
+      width: 'auto',
+      height: 'auto',
+      minWidth: theme.space['Space.5XL'],
+      minHeight: theme.space['Space.5XL'],
+      padding: theme.space['Space.S'],
       borderRadius: theme.radius['Radius.Full'],
       backgroundColor: theme.Color.Base.Surface['2'],
       border: 'none',

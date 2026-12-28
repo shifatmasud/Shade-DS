@@ -29,7 +29,8 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
     cursor: 'pointer',
     userSelect: 'none',
     backgroundColor: 'transparent',
-    transition: `all ${theme.time['Time.2x']} ease`,
+    minHeight: theme.space['Space.5XL'],
+    boxSizing: 'border-box',
     borderRadius: theme.radius['Radius.M'],
   };
 
@@ -49,7 +50,8 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
 
   return (
     <div style={containerStyle}>
-      <div 
+      <div
+        data-hover-row
         style={headerStyle} 
         onClick={() => {
           playSound('tick');
@@ -70,7 +72,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
           animate={{ 
             rotate: isOpen ? 45 : 0,
             scale: isHovered ? 1.1 : 1,
-            color: isOpen ? theme.Color.Base.Content[1] : theme.Color.Base.Content[3]
+            color: isOpen ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2]
           }}
           transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
         >
@@ -78,30 +80,20 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
         </motion.div>
       </div>
       <AnimatePresence initial={false}>
+        {/* Height only, fully opaque (2026-12-29): no opacity fade,
+            no blur, no masked y-slide, no layout FLIP. */}
         {isOpen && (
-          /* Masked slide: outer container handles height clip, inner handles vertical motion */
           <motion.div
             key="content"
-            layout="position"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ 
-              height: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
-              opacity: { duration: 0.3, delay: 0.1 }
-            }}
+            initial={{ height: 0 }}
+            animate={{ height: 'auto' }}
+            exit={{ height: 0 }}
+            transition={{ height: { duration: parseInt(theme.time['Time.3x']) / 1000, ease: [0.34, 1.25, 0.64, 1] } }}
             style={{ overflow: 'hidden' }}
           >
-            <motion.div
-              layout="position"
-              initial={{ y: -20 }}
-              animate={{ y: 0 }}
-              exit={{ y: -20 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              style={contentWrapperStyle}
-            >
+            <div style={contentWrapperStyle}>
               {children}
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

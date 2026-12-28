@@ -75,9 +75,6 @@ export const AnimatedCheckIcon: React.FC<AnimatedCheckIconProps> = ({
                 stiffness: 400, 
                 damping: 20 
               },
-              opacity: { 
-                duration: 0.15 
-              },
               x: { type: 'spring', stiffness: 500, damping: 20 },
               y: { type: 'spring', stiffness: 500, damping: 20 }
             }

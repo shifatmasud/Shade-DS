@@ -23,8 +23,9 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
       padding: theme.space['Space.2XS'],
       backgroundColor: theme.Color.Base.Surface[2],
       borderRadius: theme.radius['Radius.M'],
-      border: `1px solid ${theme.Color.Base.Surface[3]}`,
+      ...theme.border.getBorder1px(theme.Color.Base.Surface[3]),
       position: 'relative',
+      boxSizing: 'border-box',
       gap: theme.space['Space.2XS'],
     }}>
       {tabs.map((tab) => {
@@ -48,7 +49,7 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
               padding: `${theme.space['Space.S']} ${theme.space['Space.L']}`,
               backgroundColor: 'transparent',
               border: 'none',
-              color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[3],
+              color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2],
               cursor: 'pointer',
               position: 'relative',
               zIndex: 1,
@@ -65,8 +66,8 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
                   inset: 0,
                   backgroundColor: theme.Color.Base.Surface[1],
                   borderRadius: `calc(${theme.radius['Radius.M']} - ${theme.space['Space.2XS']})`,
-                  boxShadow: theme.effects['Effect.Shadow.Drop.1'],
-                  border: `1px solid ${theme.Color.Base.Surface[3]}`,
+                  border: 'none',
+                  boxShadow: `${theme.effects['Effect.Shadow.Drop.1']}, ${theme.border.getBorder1px(theme.Color.Base.Surface[3]).boxShadow}`,
                   zIndex: -1,
                 }}
                 transition={{
@@ -76,7 +77,7 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
                 }}
               />
             )}
-            <span style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'], opacity: isActive ? 1 : 0.7 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'], color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}>
               {tab.icon}
               {tab.title}
             </span>

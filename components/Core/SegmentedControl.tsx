@@ -67,7 +67,7 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({ items, activeId, on
             }}
             animate={{ color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', opacity: isActive ? 1 : 0.7 }}>
+            <div style={{ display: 'flex', alignItems: 'center', color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}>
               {item.icon}
             </div>
             <motion.div
