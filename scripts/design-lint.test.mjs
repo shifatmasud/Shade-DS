@@ -25,7 +25,7 @@ const cases = [
   ['contrast', 'src/Label.tsx', 'color: theme.Color.Base.Surface[1]', 'color: theme.Color.Base.Content[1]'],
   ['unknown-token', 'src/Page.tsx', "theme.space['Space.99XL']", "theme.space['Space.5XL']"],
   ['morph-layout', 'src/Page.tsx', 'animate={{ width: 200 }}', "animate={{ height: 'auto' }}"],
-  ['shared-pill-glide', 'components/Core/Tab.tsx', 'layoutId="active"', 'layoutId={`active-${instanceId}`}'],
+  ['shared-pill-glide', 'src/components/core/SegmentedTab.tsx', 'layoutId="active"', 'layoutId={`active-${instanceId}`}'],
 ];
 let fail = 0;
 for (const [rule, file, bad, good] of cases) {

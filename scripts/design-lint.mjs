@@ -53,7 +53,7 @@ function borderViolation(line) {
   const decl = /\b(border|outline)(?:-(?:top|right|bottom|left|width|style|color)|Top|Right|Bottom|Left|Width|Style|Color)?\s*:\s*([^,;}]+)/g;
   for (const m of line.matchAll(decl)) {
     const value = m[2].trim();
-    if (RESET.test(value)) continue;
+    if (RESET.test(value) || value.startsWith('{')) continue; // token-object definition, paints nothing
     if (/var\(--shade-|getBorder1px|getOutline2px|theme\.|transparent/.test(value)) continue;
     return true;
   }
@@ -134,7 +134,7 @@ const RULES = [
     test: (line, f) => /:hover\s*\{[^}]*background/.test(line) || /hover:bg-/.test(line) ||
       // Canonical components must namespace layoutId per instance (useId /
       // prop), else two instances crossfade/jump (Motion single-mount rule).
-      (isCanonical(f) && /layoutId\s*=\s*["'][^"']+["']/.test(line)) },
+      ((isCanonical(f) || /Segmented|Tab\.tsx$/.test(f)) && /layoutId\s*=\s*["'][^"']+["']/.test(line)) },
 ];
 
 export function lintText(text, file) {
