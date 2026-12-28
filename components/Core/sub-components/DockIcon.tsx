@@ -16,7 +16,7 @@ const DockIcon: React.FC<DockIconProps> = ({ icon, isActive, onClick }) => {
   const { theme } = useTheme();
   
   // 🔮 STYLE.Active: Soft active state configuration
-  const activeBg = isActive ? `${theme.Color.Accent.Surface[1]}15` : 'rgba(0,0,0,0)'; // 15% opacity tint
+  const activeBg = isActive ? `${theme.Color.Accent.Surface[1]}15` : 'transparent'; // 15% opacity tint
   const activeColor = isActive ? theme.Color.Accent.Surface[1] : theme.Color.Base.Content[2];
 
   return (
@@ -27,7 +27,7 @@ const DockIcon: React.FC<DockIconProps> = ({ icon, isActive, onClick }) => {
         width: '48px',
         height: '48px',
         borderRadius: theme.radius['Radius.Full'],
-        border: 'none',
+        borderStyle: 'none',
         backgroundColor: activeBg,
         color: activeColor,
         cursor: 'pointer',
