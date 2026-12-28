@@ -33,6 +33,11 @@ const SKIP = /(^|\/)(node_modules|dist|build|\.git|coverage)(\/|$)/;
 
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
+  if (statSync(dir).isFile()) { // a root may be one file (e.g. Theme.tsx)
+    const rel = relative(root, dir).split(sep).join('/');
+    if (EXT.test(rel) && !excluded(rel)) out.push(rel);
+    return out;
+  }
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
     const rel = relative(root, p).split(sep).join('/');
@@ -71,6 +76,23 @@ function unknownToken(line) {
     if (!KNOWN_TOKENS.has(m[1])) return true;
   }
   return false;
+}
+
+// Semantic pair contrast (2026-12-29): Success/Warning/Error/Focus/Active
+// Content on its Surface must pass WCAG 4.5 for text. Light Success was
+// 3.70 and light Warning 2.73 before the Theme.tsx fix; this rule stops
+// the regression in Shade-DS and every vendored copy (theme.ts included).
+function lum(hex) {
+  const h = hex.replace('#', '');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function semanticContrastViolation(line) {
+  const m = line.match(/\b(Success|Warning|Error|Focus|Active)\s*:\s*\{\s*Surface\s*:\s*\{[^}]*?(#[0-9a-fA-F]{6})[^}]*\}\s*,\s*Content\s*:\s*\{[^}]*?(#[0-9a-fA-F]{6})/);
+  if (!m) return false;
+  const [hi, lo] = [lum(m[2]), lum(m[3])].sort((a, b) => b - a);
+  return (hi + 0.05) / (lo + 0.05) < 4.5;
 }
 
 const RULES = [
@@ -115,6 +137,8 @@ const RULES = [
       // Wrong-role: Surface is background, never text (inverse badge on
       // Content background on the same line is the sanctioned exception).
       (/\bcolor\s*:[^;{}]*Surface\b/.test(line) && !/background[^;{}]*Content\b/.test(line))) },
+  { id: 'semantic-contrast', hint: 'semantic Content on Surface must pass WCAG 4.5 text contrast; darken Content, keep hue/surface',
+    test: (line) => semanticContrastViolation(line) },
   { id: 'typography-tokens', hint: 'typography from Theme.tsx tokens, no hardcoded fontSize/fontWeight',
     test: (line, f) => !isToken(f) && /\b(fontSize|fontWeight)\s*:\s*([0-9]+|'[0-9]+'|"[0-9]+")/.test(line) },
   // 7 reuse: no bespoke primitives / duplicate canonical components.

@@ -26,6 +26,8 @@ const cases = [
   ['unknown-token', 'src/Page.tsx', "theme.space['Space.99XL']", "theme.space['Space.5XL']"],
   ['morph-layout', 'src/Page.tsx', 'animate={{ width: 200 }}', "animate={{ height: 'auto' }}"],
   ['shared-pill-glide', 'src/components/core/SegmentedTab.tsx', 'layoutId="active"', 'layoutId={`active-${instanceId}`}'],
+  ['semantic-contrast', 'Theme.tsx', "Warning: { Surface: { '1': '#FFF8E1' }, Content: { '1': '#E67C00' } }", "Warning: { Surface: { '1': '#FFF8E1' }, Content: { '1': '#935200' } }"],
+  ['semantic-contrast', 'src/theme.ts', 'Success: { Surface: { 1: "#E6F4EA" }, Content: { 1: "#1E8E3E" } }', 'Success: { Surface: { 1: "#E6F4EA" }, Content: { 1: "#137333" } }'],
 ];
 let fail = 0;
 for (const [rule, file, bad, good] of cases) {

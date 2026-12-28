@@ -1,7 +1,8 @@
 {
   "roots": [
     "components",
-    "components/App"
+    "components/App",
+    "Theme.tsx"
   ],
   "tokenFiles": [
     "Theme.tsx"

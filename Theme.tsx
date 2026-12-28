@@ -22,8 +22,8 @@ const lightThemeColors = {
       Surface: { '1': '#0f0f0f' }, // Grayscale Accent (Black)
       Content: { '1': '#f0f0f0' }  // White text on black
     },
-    Success: { Surface: { '1': '#E6F4EA' }, Content: { '1': '#1E8E3E' } },
-    Warning: { Surface: { '1': '#FFF8E1' }, Content: { '1': '#E67C00' } },
+    Success: { Surface: { '1': '#E6F4EA' }, Content: { '1': '#137333' } }, // Content darkened 2026-12-29: 3.70->5.24 WCAG on Surface, same green hue, surface/brand unchanged
+    Warning: { Surface: { '1': '#FFF8E1' }, Content: { '1': '#935200' } }, // Content darkened 2026-12-29: 2.73->5.73 WCAG on Surface, same amber hue, surface/brand unchanged
     Error: { Surface: { '1': '#FBEAEB' }, Content: { '1': '#C5221F' } },
     Focus: { Surface: { '1': '#E3F2FD' }, Content: { '1': '#1565C0' } }, // Blue Focus
     Active: { Surface: { '1': '#F3E5F5' }, Content: { '1': '#6A1B9A' } } // Restored Pastel Purple
