@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// Canonical Shade design linter. Home: Shade-DS scripts/design-lint.mjs
+// Vendored byte-identical into starfall-agent, winpod, browserpod, droidpod.
+// Reuse, never reinvent: fix the shared component/token, not the call site.
+// Config: design-lint.config.json { roots[], tokenFiles[], canonicalDirs[],
+//   allowlist[{rule,path,reason}] } — every allowlist entry needs a reason.
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+
+const root = process.cwd();
+const cfgPath = join(root, 'design-lint.config.json');
+const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, 'utf8')) : {};
+const roots = cfg.roots?.length ? cfg.roots : ['src'];
+const tokenFiles = cfg.tokenFiles ?? [];
+const canonicalDirs = cfg.canonicalDirs ?? [];
+const allowlist = cfg.allowlist ?? [];
+for (const a of allowlist) {
+  if (!a.rule || !a.path || !a.reason) {
+    console.error(`design-lint: allowlist entry missing rule/path/reason: ${JSON.stringify(a)}`);
+    process.exit(2);
+  }
+}
+const EXT = /\.(tsx?|jsx?|css|html)$/;
+const SKIP = /(^|\/)(node_modules|dist|build|\.git|coverage)(\/|$)/;
+
+function walk(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    const rel = relative(root, p).split(sep).join('/');
+    if (SKIP.test(rel)) continue;
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (EXT.test(name)) out.push(rel);
+  }
+  return out;
+}
+const isToken = (f) => tokenFiles.some((t) => f === t || f.endsWith('/' + t) || f.includes(t));
+const isCanonical = (f) => canonicalDirs.some((d) => f === d || f.startsWith(d.replace(/\/?$/, '/')));
+const allowed = (rule, f) => allowlist.some((a) => a.rule === rule && (f === a.path || f.startsWith(a.path)));
+
+const RULES = [
+  // 1 zero-fade: opacity/blur must never be animated. Constant opacity is fine.
+  { id: 'zero-fade', hint: 'zero fade: morph size/position/scale only, constant opacity',
+    test: (line) =>
+      /(transition|animation)[^;{}]*\bopacity\b/.test(line) ||
+      /\b(initial|animate|exit|whileHover|whileTap)\s*=\s*\{\{[^}]*\bopacity\s*:/.test(line) ||
+      /@keyframes[\s\S]*?opacity/.test(line) ||
+      /(transition|animation)[^;{}]*\bfilter\b/.test(line) },
+  // 2 buttons: auto size, >=48 floor, no fixed height on button surfaces.
+  { id: 'buttons-48-auto', hint: 'buttons auto width/height, min 48x48 (Space.5XL), Shade space padding',
+    test: (line, f) =>
+      (/button/i.test(line) && /\bheight\s*:\s*(?!auto\b|100%|var\(--shade-space-5xl|\d{2,3}px\s*\/\*)/.test(line) && /\bheight\s*:\s*([0-9]+)px/.test(line) && +line.match(/\bheight\s*:\s*([0-9]+)px/)[1] < 48) ||
+      (/\bminHeight\s*:\s*([0-9]+)\b/.test(line) && /button/i.test(f) && +line.match(/\bminHeight\s*:\s*([0-9]+)\b/)[1] < 48) },
+  { id: 'ripple-soft', hint: 'ripple = soft filled circle, scale-only, no border ring',
+    test: (line, f) => /ripple/i.test(f + line) && /border(Width)?\s*:/.test(line) && !/border\s*:\s*(none|0)\b/.test(line) },
+  // 3 pill: search / hover / selected surfaces are Radius.Full.
+  { id: 'pill', hint: 'search/hover/selected = pill, Radius.Full (9999)',
+    test: (line) =>
+      /(search|hover-pill|hoverPill|selected)/i.test(line) &&
+      /borderRadius\s*:\s*(Radius\.(?!Full\b)[A-Za-z]+|[0-9]+(px)?\b|var\(--shade-radius-(?!full)[a-z]+\))/.test(line) },
+  // 4 SL full area + check items are expandable cards.
+  { id: 'sl-full-area', hint: 'StateLayer covers full card area (inset:0 / 100%x100%)',
+    test: (line) =>
+      /(stateLayer|StateLayer|hoverPill|HoverPill)/.test(line) &&
+      /\binset\s*:\s*([1-9][0-9]*)/.test(line) },
+  { id: 'check-card', hint: 'check items are expandable cards with aria-expanded, not plain button rows',
+    test: (line, f) => /check/i.test(f) && /<button\b/.test(line) && !/aria-expanded/.test(line) && !isCanonical(f) },
+  // 5 morph layout: Framer Motion native, no jumpcuts.
+  { id: 'morph-layout', hint: 'morph layout via Framer Motion layout/LayoutGroup/AnimatePresence; no jumpcuts',
+    test: (line) =>
+      /transition\s*:\s*all\b/.test(line) ||
+      /transition[^;{}]*\b(max-height|height|width|top|left|margin|padding)\b/.test(line) && !/layout/.test(line) },
+  // 6 contrast: Content3 borders only, no opacity-dimmed text, type from tokens.
+  { id: 'contrast', hint: 'Content1 primary, Content2 secondary, Content3 borders only; no dimmed text',
+    test: (line, f) => !isToken(f) && (
+      /\bcolor\s*:\s*[^;{}]*(Content\.?3|content-3|Content3)\b/.test(line) ||
+      /(label|text|title)[^;{}]*\bopacity\s*:\s*0\.[0-9]+/i.test(line)) },
+  { id: 'typography-tokens', hint: 'typography from Theme.tsx tokens, no hardcoded fontSize/fontWeight',
+    test: (line, f) => !isToken(f) && /\b(fontSize|fontWeight)\s*:\s*([0-9]+|'[0-9]+'|"[0-9]+")/.test(line) },
+  // 7 reuse: no bespoke primitives / duplicate canonical components.
+  { id: 'reuse', hint: 'reuse Shade-DS components exact; no bespoke button/input/select or duplicate canonical',
+    test: (line, f) => !isCanonical(f) && (
+      /<(button|input|select)\b/.test(line) ||
+      /\b(function|const|class)\s+(HoverPillRows|StateLayer|RippleLayer|Button)\b/.test(line)) },
+  // 8 tokens: no hardcoded color / plain CSS border outside theme.
+  { id: 'tokens-color', hint: 'colors from Theme.tsx tokens, no hardcoded hex/rgb/hsl',
+    test: (line, f) => !isToken(f) && /(#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(|\bhsla?\s*\()/.test(line) && !/url\(|href|fill\s*=\s*"currentColor"/.test(line) },
+  { id: 'tokens-border', hint: 'borders only via Theme getBorder1px/getOutline2px, never plain CSS border',
+    test: (line, f) => !isToken(f) && /\bborder(-(top|right|bottom|left|width|color|style))?\s*:(?!\s*(none|0|0px)\b)/.test(line) && !/borderRadius/.test(line) },
+  // 9 shared pill glide: one free layer, no per-row hover background.
+  { id: 'shared-pill-glide', hint: 'one shared pill glides row to row; no per-row hover background/retrigger',
+    test: (line) => /:hover\s*\{[^}]*background/.test(line) || /hover:bg-/.test(line) },
+];
+
+export function lintText(text, file) {
+  const out = [];
+  const lines = text.split('\n');
+  lines.forEach((line, i) => {
+    if (/design-lint-ignore/.test(line)) return;
+    for (const r of RULES) {
+      if (allowed(r.id, file)) continue;
+      if (r.test(line, file)) out.push({ rule: r.id, file, line: i + 1, hint: r.hint, text: line.trim().slice(0, 140) });
+    }
+  });
+  return out;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const files = [...new Set(roots.flatMap((r) => walk(join(root, r))))].sort();
+  const violations = files.flatMap((f) => lintText(readFileSync(join(root, f), 'utf8'), f));
+  for (const v of violations) console.error(`${v.file}:${v.line}  [${v.rule}] ${v.hint}\n    ${v.text}`);
+  console.log(`design-lint: ${files.length} files, ${violations.length} violation(s), ${allowlist.length} allowlisted (reason required)`);
+  process.exit(violations.length ? 1 : 0);
+}
