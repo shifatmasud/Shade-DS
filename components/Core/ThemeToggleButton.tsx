@@ -54,7 +54,7 @@ const ThemeToggleButton = () => {
       padding: theme.space['Space.S'],
       borderRadius: theme.radius['Radius.Full'],
       backgroundColor: theme.Color.Base.Surface['2'],
-      border: 'none',
+      borderStyle: 'none',
       cursor: 'grab',
       display: 'flex',
       alignItems: 'center',
