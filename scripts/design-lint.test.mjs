@@ -4,6 +4,12 @@ import { lintText } from './design-lint.mjs';
 const cases = [
   // [rule, file, badLine, goodLine]
   ['zero-fade', 'src/App.tsx', "transition: opacity 300ms", "transition: transform 300ms"],
+  // Wrapped declarations/props must not evade zero-fade (panel-scrim, 2026-12-29).
+  ['zero-fade', 'src/styles.css', ".scrim {\n  transition:\n    opacity 300ms ease,\n    visibility 0s;\n}", ".scrim {\n  transition:\n    transform 300ms ease,\n    visibility 0s;\n}"],
+  ['zero-fade', 'src/App.tsx', "<motion.div\n  initial={{\n    opacity: 0,\n  }}\n/>", "<motion.div\n  initial={{\n    scale: 0.98,\n  }}\n/>"],
+  ['zero-fade', 'src/styles.css', "@keyframes dim {\n  from { opacity: 0; }\n  to { opacity: 1; }\n}", "@keyframes dim {\n  from { transform: scaleX(0); }\n  to { transform: scaleX(1); }\n}"],
+  // Constant opacity beside a transform transition stays legal.
+  ['zero-fade', 'src/App.tsx', "style={{ transition: 'opacity 300ms', opacity: 1 }}", "style={{\n  transition: 'transform 300ms',\n  opacity: 1,\n}}"],
   ['buttons-48-auto', 'src/Button.tsx', "minHeight: 32", "minHeight: Space['5XL']"],
   ['ripple-soft', 'src/RippleLayer.tsx', "borderWidth: 2", "transform: scale(1)"],
   ['pill', 'src/Search.tsx', "search borderRadius: Radius.L", "search borderRadius: Radius.Full"],

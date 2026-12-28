@@ -161,6 +161,46 @@ const RULES = [
       ((isCanonical(f) || /Segmented|Tab\.tsx$/.test(f)) && /layoutId\s*=\s*["'][^"']+["']/.test(line)) },
 ];
 
+// Zero-fade across lines: the line rules above miss a declaration whose
+// value wraps (`transition:\n  opacity ...` — the Starfall panel-scrim
+// fade that slipped through, 2026-12-29), motion props whose object
+// wraps, and @keyframes bodies. Scan comment-stripped text (comments
+// blanked, newlines kept so line numbers stay true); constant opacity
+// stays legal — only animated opacity/filter is flagged.
+function stripComments(text) {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+    .replace(/\/\/[^\n]*/g, (m) => ' '.repeat(m.length));
+}
+function multilineZeroFade(text, file, lines, seen) {
+  if (allowed('zero-fade', file)) return [];
+  const clean = stripComments(text);
+  const out = [];
+  const report = (index, span) => {
+    const line = clean.slice(0, index).split('\n').length;
+    const endLine = clean.slice(0, index + span.length).split('\n').length;
+    if (seen.has(line)) return;
+    for (let i = line; i <= endLine; i++) if (/design-lint-ignore/.test(lines[i - 1] ?? '')) return;
+    seen.add(line);
+    out.push({ rule: 'zero-fade', file, line, hint: RULES[0].hint, text: (lines[line - 1] ?? '').trim().slice(0, 140) });
+  };
+  // CSS / style-object transition|animation declaration, value may wrap.
+  // `opacity:` with a colon is a sibling prop, not a transition target.
+  for (const m of clean.matchAll(/\b(transition|animation)(?:-[a-z]+)?\s*:\s*([^;{}]*)/g)) {
+    if (/\b(opacity|filter)\b(?!\s*:)/.test(m[2])) report(m.index, m[0]);
+  }
+  // Framer Motion props whose object wraps: initial/animate/exit/while*,
+  // plus transition={{ opacity: {...} }} per-property timing.
+  for (const m of clean.matchAll(/\b(initial|animate|exit|whileHover|whileTap|transition)\s*=\s*\{\{([\s\S]*?)\}\}/g)) {
+    if (/\bopacity\s*:/.test(m[2])) report(m.index, m[0]);
+  }
+  // @keyframes body animating opacity/filter.
+  for (const m of clean.matchAll(/@keyframes[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/g)) {
+    if (/\b(opacity|filter)\s*:/.test(m[0])) report(m.index, m[0]);
+  }
+  return out;
+}
+
 export function lintText(text, file) {
   const out = [];
   const lines = text.split('\n');
@@ -171,7 +211,9 @@ export function lintText(text, file) {
       if (r.test(line, file)) out.push({ rule: r.id, file, line: i + 1, hint: r.hint, text: line.trim().slice(0, 140) });
     }
   });
-  return out;
+  const seen = new Set(out.filter((v) => v.rule === 'zero-fade').map((v) => v.line));
+  out.push(...multilineZeroFade(text, file, lines, seen));
+  return out.sort((a, b) => a.line - b.line);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
