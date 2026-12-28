@@ -24,7 +24,7 @@ const Input: React.FC<InputProps> = ({ label, value, onChange, type = 'text', st
     borderRadius: theme.radius['Radius.S'],
     /* 
      * SHADE DSL REWRITE: Replaced 1px solid border with getBorder1px box shadow glow.
-     * To undo: replace the spread below with: border: `${theme.border['Border.Width.Main']} ${theme.border['Border.Style.Main']} ${theme.Color.Base.Surface[3]}`
+     * To undo: replace the spread below with a plain 1px solid border in Surface[3].
      */
     ...theme.border.getBorder1px(theme.Color.Base.Surface[3]),
     backgroundColor: theme.Color.Base.Surface[1],
