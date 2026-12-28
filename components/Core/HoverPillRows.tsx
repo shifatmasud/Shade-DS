@@ -24,7 +24,7 @@
  * scroll-cancel shrinks it, tap opens, drag never navigates,
  * vertical scroll never blocked (passive, no preventDefault).
  */
-import React, { createContext, useContext, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { useTheme } from '../../Theme.tsx';
 import { beginScrub, moveScrub, endScrubSuppressesClick, suppressNextClick, type ScrubState } from './sub-components/touch-scrub.ts';
@@ -68,6 +68,12 @@ function useHoverLayer(pillRadius?: string | number): HoverLayer & { containerRe
   // Fresh layer per touch: grow always starts new at the new drag point.
   const [generation, setGeneration] = useState(0);
   const rowRef = useRef<HTMLElement | null>(null);
+  // Active hover target as state so the ResizeObserver below can
+  // follow expandable cards: when a disclosure morphs open/closed
+  // under the pointer, the ONE shared StateLayer re-measures the
+  // full card (header + body) every frame and morphs with it —
+  // clipped to the card radius, never stuck at the button-row size.
+  const [activeEl, setActiveEl] = useState<HTMLElement | null>(null);
   const scrubRef = useRef<ScrubState | null>(null);
   const rectRef = useRef<Rect | null>(null);
   // Pointer in container coords; circle centre follows it exactly
@@ -112,7 +118,7 @@ function useHoverLayer(pillRadius?: string | number): HoverLayer & { containerRe
     }
     trackPointer(e.clientX, e.clientY);
     if (next !== rowRef.current) {
-      rowRef.current = next;
+      rowRef.current = next; setActiveEl(next);
       const r = measure(next); rectRef.current = r; setRect(r);
     }
     setVisible(true);
@@ -124,7 +130,7 @@ function useHoverLayer(pillRadius?: string | number): HoverLayer & { containerRe
     trackPointer(e.clientX, e.clientY);
   };
 
-  const leave = () => { setVisible(false); rowRef.current = null; };
+  const leave = () => { setVisible(false); rowRef.current = null; setActiveEl(null); };
   // Keyboard: the same shared pill follows focus row to row (grow
   // origin = row centre); focus on a non-row control shrinks it.
   const handleFocus = (e: React.FocusEvent) => {
@@ -134,7 +140,7 @@ function useHoverLayer(pillRadius?: string | number): HoverLayer & { containerRe
     const r = next.getBoundingClientRect();
     trackPointer(r.left + r.width / 2, r.top + r.height / 2);
     if (next !== rowRef.current) {
-      rowRef.current = next;
+      rowRef.current = next; setActiveEl(next);
       const rect = measure(next); rectRef.current = rect; setRect(rect);
     }
     setVisible(true);
@@ -155,7 +161,7 @@ function useHoverLayer(pillRadius?: string | number): HoverLayer & { containerRe
   const showRow = (row: HTMLElement | null) => {
     if (!row) { leave(); return; }
     if (row !== rowRef.current) {
-      rowRef.current = row;
+      rowRef.current = row; setActiveEl(row);
       const r = measure(row); rectRef.current = r; setRect(r);
     }
     setVisible(true);
@@ -163,7 +169,7 @@ function useHoverLayer(pillRadius?: string | number): HoverLayer & { containerRe
   const handleTouchDown = (e: React.PointerEvent) => {
     if (e.pointerType !== 'touch') return;
     scrubRef.current = beginScrub(e.clientX, e.clientY);
-    rowRef.current = null;
+    rowRef.current = null; setActiveEl(null);
     setGeneration((g) => g + 1);
     trackPointer(e.clientX, e.clientY);
     showRow(rowAt(e.clientX, e.clientY));
@@ -180,6 +186,27 @@ function useHoverLayer(pillRadius?: string | number): HoverLayer & { containerRe
     scrubRef.current = null;
     leave(); // lift/leave/scroll-cancel restores (shrinks)
   };
+
+  // Full-area card morph: re-measure the active target while it
+  // resizes (accordion height morph, nested layout propagation).
+  // The layer's width/height follow the card; grow/shrink stays
+  // scale-only at constant opacity (zero fade).
+  useEffect(() => {
+    if (!activeEl || !visible || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (rowRef.current !== activeEl || !containerRef.current) return;
+      const r = measure(activeEl);
+      const prev = rectRef.current;
+      if (!prev || Math.abs(prev.top - r.top) > 0.5 || Math.abs(prev.left - r.left) > 0.5
+        || Math.abs(prev.width - r.width) > 0.5 || Math.abs(prev.height - r.height) > 0.5) {
+        rectRef.current = r; setRect(r);
+      }
+    });
+    ro.observe(activeEl);
+    return () => ro.disconnect();
+    // measure is stable enough: it only reads refs + pillRadius.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeEl, visible]);
 
   const layer = rect ? (
     <motion.span

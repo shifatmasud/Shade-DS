@@ -80,6 +80,9 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>((({
 
   const baseStyles: React.CSSProperties = {
     position: 'relative',
+    // >=48px target (Space.5XL = 48); size auto above the minimum.
+    minHeight: theme.space['Space.5XL'],
+    boxSizing: 'border-box',
     width: theme.space['Space.Panel.Width'],
     padding: theme.space['Space.XL'],
     cursor: disabled ? 'not-allowed' : 'pointer',
@@ -97,6 +100,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>((({
 
   return (
     <motion.div
+      layout="position"
       ref={localRef}
       style={{
         ...baseStyles,

@@ -14,11 +14,13 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
   const { theme } = useTheme();
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [isHovered, setIsHovered] = useState(false);
+  const [settled, setSettled] = useState(false);
 
   const containerStyle: React.CSSProperties = {
     marginBottom: theme.space['Space.S'],
     borderRadius: theme.radius['Radius.M'],
     width: '100%',
+    position: 'relative',
   };
 
   const headerStyle: React.CSSProperties = {
@@ -40,7 +42,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
     textTransform: 'uppercase',
     letterSpacing: '0.08em',
     fontWeight: 600,
-    transition: `color ${theme.time['Time.2x']} ease`,
+    // Zero fade: no color/background transition on the card.
   };
 
   const contentWrapperStyle: React.CSSProperties = {
@@ -49,10 +51,24 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
   };
 
   return (
-    <div style={containerStyle}>
+    <motion.div layout="position" data-hover-row data-hover-card style={containerStyle}>
+      {/* Expandable card: the ONE shared HoverPillRows StateLayer
+          covers this whole card (header + expanded body), clipped
+          to the card radius — never just the button/header row.
+          Morph = height + layout position, zero fade, header
+          min-height Space.5XL = 48px. Same component as Starfall. */}
       <div
-        data-hover-row
-        style={headerStyle} 
+        role="button"
+        tabIndex={0}
+        aria-expanded={isOpen}
+        style={headerStyle}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            playSound('tick');
+            setIsOpen(!isOpen);
+          }
+        }}
         onClick={() => {
           playSound('tick');
           setIsOpen(!isOpen);
@@ -79,7 +95,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
           <Plus size={parseInt(theme.space['Space.L'])} weight="bold" />
         </motion.div>
       </div>
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} onExitComplete={() => setSettled(false)}>
         {/* Height only, fully opaque (2026-12-29): no opacity fade,
             no blur, no masked y-slide, no layout FLIP. */}
         {isOpen && (
@@ -89,15 +105,16 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
             animate={{ height: 'auto' }}
             exit={{ height: 0 }}
             transition={{ height: { duration: parseInt(theme.time['Time.3x']) / 1000, ease: [0.34, 1.25, 0.64, 1] } }}
-            style={{ overflow: 'hidden' }}
+            onAnimationComplete={() => setSettled(true)}
+            style={{ overflow: settled ? 'visible' : 'hidden' }}
           >
-            <div style={contentWrapperStyle}>
+            <motion.div layout="position" style={contentWrapperStyle}>
               {children}
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 };
 
