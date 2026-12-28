@@ -41,7 +41,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
     color: isHovered || isOpen ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2],
     textTransform: 'uppercase',
     letterSpacing: '0.08em',
-    fontWeight: 600,
+    fontWeight: theme.Type.Readable.Title.S.fontWeight,
     // Zero fade: no color/background transition on the card.
   };
 
