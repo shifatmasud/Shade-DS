@@ -43,6 +43,8 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
               alignItems: 'center',
               justifyContent: 'center',
               gap: theme.space['Space.S'],
+              minHeight: theme.space['Space.5XL'],
+              minWidth: theme.space['Space.5XL'],
               padding: `${theme.space['Space.S']} ${theme.space['Space.L']}`,
               backgroundColor: 'transparent',
               border: 'none',

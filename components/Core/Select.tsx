@@ -465,8 +465,10 @@ const Select = <T extends string = string>({ label, value, onChange, options, st
     },
     trigger: {
       width: '100%',
-      height: isCompact ? theme.height['Height.XS'] : theme.height['Height.M'],
-      padding: isCompact ? `0 ${theme.space['Space.S']}` : `0 ${theme.space['Space.M']}`,
+      minHeight: theme.space['Space.5XL'],
+      minWidth: theme.space['Space.5XL'],
+      height: 'auto',
+      padding: isCompact ? `${theme.space['Space.S']} ${theme.space['Space.S']}` : `${theme.space['Space.M']} ${theme.space['Space.M']}`,
       borderRadius: theme.radius['Radius.S'],
       ...theme.border.getBorder1px(isOpen ? theme.Color.Base.Content[1] : theme.Color.Base.Surface[3]),
       backgroundColor: theme.Color.Base.Surface[1],

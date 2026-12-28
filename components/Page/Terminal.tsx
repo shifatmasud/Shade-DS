@@ -853,9 +853,9 @@ export const TerminalPage: React.FC = () => {
             icon={<ArrowDown size={14} weight={autoScroll ? "bold" : "regular"} />}
             onClick={handleScrollToBottom}
             style={{ 
-              width: theme.height['Height.XS'], 
-              height: theme.height['Height.XS'], 
-              minWidth: theme.height['Height.XS'], 
+              width: theme.space['Space.5XL'], 
+              height: theme.space['Space.5XL'], 
+              minWidth: theme.space['Space.5XL'], 
               padding: 0,
               color: autoScroll ? theme.Color.Active.Content[1] : theme.Color.Base.Content[1],
            
@@ -872,9 +872,9 @@ export const TerminalPage: React.FC = () => {
             icon={<AnimatedCopyIcon isCopied={copied} />}
             onClick={handleCopyLogs}
             style={{ 
-              width: theme.height['Height.XS'], 
-              height: theme.height['Height.XS'], 
-              minWidth: theme.height['Height.XS'], 
+              width: theme.space['Space.5XL'], 
+              height: theme.space['Space.5XL'], 
+              minWidth: theme.space['Space.5XL'], 
               padding: 0 
             }}
             title={copied ? 'Copied Output!' : 'Copy Terminal Output'}
@@ -889,9 +889,9 @@ export const TerminalPage: React.FC = () => {
             icon={<Trash size={14} />}
             onClick={handleClearLogs}
             style={{ 
-              width: theme.height['Height.XS'], 
-              height: theme.height['Height.XS'], 
-              minWidth: theme.height['Height.XS'], 
+              width: theme.space['Space.5XL'], 
+              height: theme.space['Space.5XL'], 
+              minWidth: theme.space['Space.5XL'], 
               padding: 0 
             }}
             title="Clear Terminal Output"
@@ -1001,9 +1001,9 @@ export const TerminalPage: React.FC = () => {
             icon={<Stop size={13} weight="fill" />}
             onClick={handleInterrupt}
             style={{ 
-              width: theme.height['Height.XS'], 
-              height: theme.height['Height.XS'], 
-              minWidth: theme.height['Height.XS'], 
+              width: theme.space['Space.5XL'], 
+              height: theme.space['Space.5XL'], 
+              minWidth: theme.space['Space.5XL'], 
               padding: 0 
             }}
             title="Interrupt Running Process (Ctrl+C)"
