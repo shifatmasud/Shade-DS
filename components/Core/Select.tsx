@@ -142,7 +142,7 @@ const SelectOverlay: React.FC<SelectOverlayProps> = ({
       left: rect ? rect.left : 0,
       width: rect ? rect.width : 'auto',
       backgroundColor: theme.Color.Base.Surface[1],
-      border: 'none',
+      borderStyle: 'none',
       boxShadow: `0 0 1px 0px ${theme.Color.Base.Surface[3]}, inset 0 0 1px 0px ${theme.Color.Base.Surface[3]}, ${theme.effects['Effect.Shadow.Drop.2']}`,
       borderRadius: theme.radius['Radius.S'],
       zIndex: 1000,
@@ -429,7 +429,7 @@ const Select = <T extends string = string>({ label, value, onChange, options, st
       alignItems: 'center',
       outline: 'none',
       transition: `box-shadow ${theme.time['Time.2x']} ease, transform ${theme.time['Time.2x']} ease`,
-      fontWeight: 500,
+      fontWeight: theme.Type.Readable.Label.L.fontWeight,
       ...triggerStyle,
     }
   };
