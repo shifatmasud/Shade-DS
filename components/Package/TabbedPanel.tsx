@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { useTheme } from '../../Theme.tsx';
 import SegmentedTab from '../Core/SegmentedTab.tsx';
+import { Morph, MorphGroup, morphTransition } from '../Core/Morph.tsx';
 
 interface TabbedPanelProps {
   panels: {
@@ -25,45 +26,37 @@ const TabbedPanel: React.FC<TabbedPanelProps> = ({ panels }) => {
   };
 
   const variants: Variants = {
+    // Zero fade/blur: directional slide morph only, fully opaque.
     enter: (direction: number) => ({
       x: direction > 0 ? 40 : -40,
-      opacity: 0,
-      filter: 'blur(4px)',
     }),
     center: {
       x: 0,
-      opacity: 1,
-      filter: 'blur(0px)',
       transition: {
-        x: { type: 'spring', damping: 25, stiffness: 200 } as any,
-        opacity: { duration: 0.2 },
-        filter: { duration: 0.2 }
+        x: morphTransition as any,
       }
     },
     exit: (direction: number) => ({
       x: direction > 0 ? -40 : 40,
-      opacity: 0,
-      filter: 'blur(4px)',
       position: 'absolute',
       width: '100%',
       transition: {
-        x: { type: 'spring', damping: 25, stiffness: 200 } as any,
-        opacity: { duration: 0.2 },
-        filter: { duration: 0.2 }
+        x: morphTransition as any,
       }
     }),
   };
 
   return (
-    <motion.div layout="position" style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ padding: theme.space['Space.M'], flexShrink: 0 }}>
+    <MorphGroup>
+    <Morph layout="size" layoutDependency={activeTab} style={{ display: 'flex', flexDirection: 'column', height: '100%', position: 'relative', overflow: 'hidden' }}>
+      <motion.div layout="position" style={{ padding: theme.space['Space.M'], flexShrink: 0 }}>
         <SegmentedTab 
           tabs={panels}
           activeTab={activeTab}
           onTabClick={handleTabClick}
         />
-      </div>
-      <motion.div layout="position" style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      </motion.div>
+      <motion.div layout="position" layoutDependency={activeTab} transition={morphTransition} style={{ flex: 1, position: 'relative', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <AnimatePresence mode="sync" custom={direction} initial={false}>
           <motion.div
             key={activeTab}
@@ -87,7 +80,8 @@ const TabbedPanel: React.FC<TabbedPanelProps> = ({ panels }) => {
           </motion.div>
         </AnimatePresence>
       </motion.div>
-    </motion.div>
+    </Morph>
+    </MorphGroup>
   );
 };
 

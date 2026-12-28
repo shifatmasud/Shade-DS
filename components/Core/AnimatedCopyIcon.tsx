@@ -14,7 +14,7 @@ interface AnimatedCopyIconProps {
 
 export const AnimatedCopyIcon: React.FC<AnimatedCopyIconProps> = ({ isCopied }) => {
   return (
-    <div style={{ 
+    <motion.div layout style={{ 
       width: 14, 
       height: 14, 
       display: 'flex', 
@@ -22,7 +22,7 @@ export const AnimatedCopyIcon: React.FC<AnimatedCopyIconProps> = ({ isCopied }) 
       justifyContent: 'center',
       position: 'relative'
     }}>
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="popLayout" initial={false}>
         {isCopied ? (
           <motion.div
             key="check"
@@ -51,6 +51,6 @@ export const AnimatedCopyIcon: React.FC<AnimatedCopyIconProps> = ({ isCopied }) 
           </motion.svg>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 };

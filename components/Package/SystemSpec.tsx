@@ -193,8 +193,8 @@ Inside the target file:
           overflow: 'hidden'
         }}>
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.5 }}
           > 
             <h1 style={{ ...theme.Type.Expressive.Display.L, color: theme.Color.Base.Content[1], marginBottom: theme.space['Space.S'] }}>
@@ -215,9 +215,8 @@ Inside the target file:
                 fill="none"
                 stroke={theme.Color.Base.Content[1]}
                 strokeWidth="1px"
-                animate={{ 
-                  r: [80, 100, 80],
-                  opacity: [0.5, 1, 0.5]
+                animate={{
+                  r: [80, 100, 80]
                 }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
               />
@@ -253,8 +252,8 @@ Inside the target file:
               <motion.li 
                 key={i} 
                 style={itemStyle}
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ x: -10 }}
+                whileInView={{ x: 0 }}
                 transition={{ delay: i * 0.1 }}
               >
                 <span style={{ color: theme.Color.Base.Content[1], fontWeight: 600 }}>{i + 1}.</span>
@@ -319,8 +318,8 @@ Inside the target file:
               <motion.li 
                 key={i} 
                 style={itemStyle}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 10 }}
+                whileInView={{ y: 0 }}
                 transition={{ delay: i * 0.05 }}
               >
                 <div style={{ color: theme.Color.Base.Content[3], marginTop: '2px' }}>{rule.icon}</div>
@@ -436,8 +435,8 @@ Inside the target file:
               <motion.li 
                 key={i} 
                 style={itemStyle}
-                initial={{ opacity: 0, x: 10 }}
-                whileInView={{ opacity: 1, x: 0 }}
+                initial={{ x: 10 }}
+                whileInView={{ x: 0 }}
                 transition={{ delay: i * 0.05 }}
               >
                 <div style={{ color: theme.Color.Base.Content[1], fontWeight: 600 }}>{i + 1}.</div>

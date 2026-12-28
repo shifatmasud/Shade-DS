@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React from 'react';
+import { motion } from 'framer-motion';
+import { morphTransition } from './Morph.tsx';
 import { useTheme } from '../../Theme.tsx';
 import { playSound, playTypingSound } from '../../services/soundService';
 
@@ -31,7 +33,9 @@ const TextArea: React.FC<TextAreaProps> = ({ value, onChange, onFocus, onBlur, s
   };
 
   return (
-    <textarea
+    <motion.textarea
+      layout="size"
+      transition={morphTransition}
       value={value}
       onChange={(e) => {
         onChange(e);

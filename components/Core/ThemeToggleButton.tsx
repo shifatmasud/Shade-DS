@@ -89,7 +89,7 @@ const ThemeToggleButton = () => {
       dragMomentum={false}
       transition={{ duration: 0.2 }}
     >
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={themeName}
           className={themeName === 'dark' ? 'ph-bold ph-moon' : 'ph-bold ph-sun'}

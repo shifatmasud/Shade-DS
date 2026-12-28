@@ -5,6 +5,7 @@
  */
 import React, { createContext, useContext, useState, useMemo } from 'react';
 import { useBreakpoint, Breakpoint } from './hooks/useBreakpoint.tsx';
+import { MotionConfig } from 'framer-motion';
 
 // --- DESIGN TOKENS (Tier 2, System Prompt) ---
 
@@ -293,7 +294,8 @@ export const ThemeProvider = ({ children }: React.PropsWithChildren) => {
   return (
     <ThemeContext.Provider value={value}>
       <GlobalStyles theme={smartTheme} />
-      {children}
+      {/* Layout morphs respect reduced motion: instant, never fade. */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </ThemeContext.Provider>
   );
 };

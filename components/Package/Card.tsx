@@ -12,6 +12,7 @@ import { motion, type MotionValue, useMotionValue, useTransform } from 'framer-m
 import { useTheme } from '../../Theme.tsx';
 import StateLayer from '../Core/sub-components/StateLayer.tsx';
 import RippleLayer from '../Core/sub-components/RippleLayer.tsx';
+import { morphTransition } from '../Core/Morph.tsx';
 
 interface CardProps {
   label: string; // Used as title
@@ -100,7 +101,8 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>((({
 
   return (
     <motion.div
-      layout="position"
+      layout="size"
+      layoutDependency={[label, variant]}
       ref={localRef}
       style={{
         ...baseStyles,
@@ -108,11 +110,12 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>((({
         ...style,
       }}
       whileHover={disabled ? undefined : { y: -8 }}
-      transition={{ type: 'spring', damping: 20, stiffness: 200 }}
+      transition={{ layout: morphTransition, type: 'spring', damping: 20, stiffness: 200 }}
       onClick={onClick}
     >
       {/* Media Placeholder Area */}
-      <div
+      <motion.div
+        layout="position"
         className="card-media"
         style={{
           height: theme.height['Height.Half'],
@@ -135,10 +138,10 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>((({
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: theme.space['Space.S'], opacity: 0.5 }}>
           <i className="ph-bold ph-image" style={{ fontSize: '2em', color: theme.Color.Base.Content[2] }} />
         </div>
-      </div>
+      </motion.div>
 
       {/* Content Area */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.XS'] }}>
+      <motion.div layout="position" style={{ display: 'flex', flexDirection: 'column', gap: theme.space['Space.XS'] }}>
         <span style={{ 
             ...theme.Type.Readable.Label.S, 
             color: contentColor2, 
@@ -166,7 +169,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>((({
         }}>
           This is a direct, zero-orchestration portable Card. Excellent as a starting point for modular layout integrations!
         </p>
-      </div>
+      </motion.div>
 
       {/* Smart Interaction Layers */}
       {!disabled && (

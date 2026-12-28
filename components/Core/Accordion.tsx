@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { Morph, MorphPosition, MorphExpand } from './Morph.tsx';
 import { Plus } from 'phosphor-react';
 import { useTheme } from '../../Theme.tsx';
 import { playSound } from '../../services/soundService';
@@ -14,7 +15,6 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
   const { theme } = useTheme();
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [isHovered, setIsHovered] = useState(false);
-  const [settled, setSettled] = useState(false);
 
   const containerStyle: React.CSSProperties = {
     marginBottom: theme.space['Space.S'],
@@ -51,13 +51,14 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
   };
 
   return (
-    <motion.div layout="position" data-hover-row data-hover-card style={containerStyle}>
+    <Morph layout="size" layoutDependency={isOpen} data-hover-row data-hover-card style={containerStyle}>
       {/* Expandable card: the ONE shared HoverPillRows StateLayer
           covers this whole card (header + expanded body), clipped
-          to the card radius — never just the button/header row.
-          Morph = height + layout position, zero fade, header
+          to the card radius, never just the button/header row, so
+          data-hover-row lives on this container, not the header.
+          Morph = size + nested layout position, zero fade, header
           min-height Space.5XL = 48px. Same component as Starfall. */}
-      <div
+      <MorphPosition
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}
@@ -81,7 +82,7 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
         }}
         onPointerLeave={() => setIsHovered(false)}
       >
-        <span style={titleStyle}>{title}</span>
+        <motion.span layout="position" animate={{ color: titleStyle.color }} transition={{ duration: parseInt(theme.time['Time.2x']) / 1000 }} style={titleStyle}>{title}</motion.span>
         <motion.div
           layout="position"
           initial={false}
@@ -94,27 +95,13 @@ const Accordion: React.FC<AccordionProps> = ({ title, children, defaultOpen = fa
         >
           <Plus size={parseInt(theme.space['Space.L'])} weight="bold" />
         </motion.div>
-      </div>
-      <AnimatePresence initial={false} onExitComplete={() => setSettled(false)}>
-        {/* Height only, fully opaque (2026-12-29): no opacity fade,
-            no blur, no masked y-slide, no layout FLIP. */}
-        {isOpen && (
-          <motion.div
-            key="content"
-            initial={{ height: 0 }}
-            animate={{ height: 'auto' }}
-            exit={{ height: 0 }}
-            transition={{ height: { duration: parseInt(theme.time['Time.3x']) / 1000, ease: [0.34, 1.25, 0.64, 1] } }}
-            onAnimationComplete={() => setSettled(true)}
-            style={{ overflow: settled ? 'visible' : 'hidden' }}
-          >
-            <motion.div layout="position" style={contentWrapperStyle}>
-              {children}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+      </MorphPosition>
+      {/* Height only, fully opaque: ancestors/siblings morph in
+          flow both ways (MorphExpand, shared Core pattern). */}
+      <MorphExpand open={isOpen} style={contentWrapperStyle}>
+        {children}
+      </MorphExpand>
+    </Morph>
   );
 };
 

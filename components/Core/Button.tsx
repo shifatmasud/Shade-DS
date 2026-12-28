@@ -14,6 +14,7 @@ import StateLayer from './sub-components/StateLayer.tsx';
 import RippleLayer from './sub-components/RippleLayer.tsx';
 import SuccessLayer from './sub-components/SuccessLayer.tsx';
 import { playSound } from '../../services/soundService';
+import { morphTransition } from './Morph.tsx';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'outline' | 'destructive';
 export type ButtonSize = 'S' | 'M' | 'L';
@@ -31,6 +32,8 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
   style?: React.CSSProperties;
   enableSuccess?: boolean;
+  /** What changed the button's size (label swap etc.); layout morphs only then. */
+  layoutDependency?: unknown;
   // Allow custom motion values
   animate?: any;
   whileHover?: any;
@@ -53,6 +56,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
   children,
   type = 'button',
   enableSuccess = false,
+  layoutDependency,
   // standard motion attributes can be default or customized
   animate,
   whileHover,
@@ -272,6 +276,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
 
   return (
     <motion.button
+      layout="size"
+      layoutDependency={layoutDependency ?? [label, size, variant, Boolean(icon)]}
       ref={localRef}
       style={{
         ...baseStyles,
@@ -289,7 +295,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
         boxShadow: getButtonShadow(),
         ...(animate || {})
       }}
-      transition={transition || { type: 'spring', stiffness: 400, damping: 30 }}
+      transition={{ layout: morphTransition, ...(transition || { type: 'spring', stiffness: 400, damping: 30 }) }}
       onClick={handleClick}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
@@ -317,9 +323,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
       />
 
       {/* Content Container - Rendered with zero-layout-shift preservation */}
-      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0, maxWidth: '100%' }}>
+      <motion.div layout="position" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0, maxWidth: '100%' }}>
         {/* Default Content (Always in flow, determines button size) */}
-        <div
+        <motion.div
+          layout="position"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -334,9 +341,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(({
           }}
         >
           {icon && renderIcon(icon)}
-          {children || (label && <span>{label}</span>)}
-        </div>
-      </div>
+          {children || (label && <motion.span layout="position">{label}</motion.span>)}
+        </motion.div>
+      </motion.div>
 
       {/* Smart Interaction Layers */}
       {!disabled && (

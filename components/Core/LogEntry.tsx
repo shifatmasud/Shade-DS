@@ -6,6 +6,7 @@ import React from 'react';
 import { useTheme } from '../../Theme.tsx';
 import { LogEntry as LogEntryType } from '../../types/index.tsx';
 import DoubleLayeredText from './sub-components/DoubleLayeredText.tsx';
+import { Morph, MorphPosition } from './Morph.tsx';
 
 interface LogEntryProps {
   log: LogEntryType;
@@ -47,25 +48,26 @@ const LogEntry: React.FC<LogEntryProps> = ({ log, active = true, onComplete }) =
   const { tag, ...typeStyles } = theme.Type.Expressive.Data;
 
   return (
-    <div style={{ 
-        display: 'flex', 
-        gap: '12px', 
+    <Morph layoutDependency={log.message} style={{
+        display: 'flex',
+        gap: theme.space['Space.M'],
         alignItems: 'flex-start',
-        padding: '4px 0',
-        borderBottom: `1px solid ${theme.Color.Base.Surface[3]}33`, // Subtle separator
+        padding: `${theme.space['Space.XS']} 0`,
+        // Single-edge custom divider (Theme.tsx technique), softened.
+        boxShadow: `0 2px 1px -1px ${theme.Color.Base.Surface[3]}33, inset 0 -2px 1px -1px ${theme.Color.Base.Surface[3]}33`,
         ...theme.Type.Readable.Label.S, 
         lineHeight: '1.6',
         width: '100%'
     }}>
-      <span style={{ 
+      <MorphPosition style={{
           color: theme.Color.Base.Content[2],
           flexShrink: 0,
-          fontVariantNumeric: 'tabular-nums' 
+          fontVariantNumeric: 'tabular-nums'
       }}>
           {log.timestamp}
-      </span>
-      <span style={{ 
-          color: getLogColor(log.message), 
+      </MorphPosition>
+      <MorphPosition style={{
+          color: getLogColor(log.message),
           wordBreak: 'break-word',
           flex: 1
       }}>
@@ -77,8 +79,8 @@ const LogEntry: React.FC<LogEntryProps> = ({ log, active = true, onComplete }) =
             active={active}
             onComplete={onComplete}
           />
-      </span>
-    </div>
+      </MorphPosition>
+    </Morph>
   );
 };
 

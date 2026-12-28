@@ -8,6 +8,7 @@ import { type MotionValue, motion, useVelocity, useTransform, AnimatePresence, u
 import { useTheme } from '../../Theme.tsx';
 import AnimatedCounter from './sub-components/AnimatedCounter.tsx';
 import { playSound } from '../../services/soundService';
+import { Morph, MorphPosition, morphTransition } from './Morph.tsx';
 
 /**
  * 🛠️ ValueDisplay Sub-component
@@ -50,9 +51,16 @@ const ValueDisplay: React.FC<ValueDisplayProps> = React.memo(({
   onStartEdit,
 }) => {
   return (
-    <div style={numberInputContainerStyle}>
+    <motion.div layout="size" layoutDependency={isEditing} transition={morphTransition} style={numberInputContainerStyle}>
+      <AnimatePresence mode="popLayout" initial={false}>
       {isEditing ? (
-        <input
+        <motion.input
+          key="edit"
+          layout="position"
+          initial={{ scale: 0.9 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0.9 }}
+          transition={morphTransition}
           type="number"
           min={min}
           max={max}
@@ -65,15 +73,22 @@ const ValueDisplay: React.FC<ValueDisplayProps> = React.memo(({
           style={inputStyle}
         />
       ) : (
-        <div
+        <motion.div
+          key="value"
+          layout="position"
+          initial={{ scale: 0.9 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0.9 }}
+          transition={morphTransition}
           style={animatedCounterWrapperStyle}
           onClick={onStartEdit}
         >
           {/* Animated counter stays completely preserved here & receives displayValue directly */}
           <AnimatedCounter value={displayValue} useFormatting={false} decimals={decimals} />
-        </div>
+        </motion.div>
       )}
-    </div>
+      </AnimatePresence>
+    </motion.div>
   );
 });
 
@@ -286,7 +301,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
 
   const numberInputContainerStyle: React.CSSProperties = {
     width: theme.space['Space.7XL'],
-    height: theme.space['Space.XL'],
+    height: theme.space['Space.5XL'], // >=48 touch target
     position: 'relative',
     ...theme.Type.Readable.Body.M,
     textAlign: 'center',
@@ -359,19 +374,21 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
   };
 
   return (
-    <div>
-      <label style={{ ...theme.Type.Readable.Label.S, display: 'block', marginBottom: theme.space['Space.S'], color: theme.Color.Base.Content[2] }}>
+    <Morph layout="size" layoutDependency={[label, isEditing]}>
+      <motion.label layout="position" style={{ ...theme.Type.Readable.Label.S, display: 'block', marginBottom: theme.space['Space.S'], color: theme.Color.Base.Content[2] }}>
         {label}
-      </label>
-      
-      <div style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'] }}>
+      </motion.label>
+
+      <MorphPosition style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'] }}>
         
         {/* Custom Track */}
-        <div 
+        <motion.div
+            layout="position"
+            transition={morphTransition}
             ref={trackRef}
-            style={{ 
-                flex: 1, 
-                height: theme.space['Space.2XL'], // Increased hit area
+            style={{
+                flex: 1,
+                height: theme.space['Space.5XL'], // >=48 hit area, visual track centred
                 display: 'flex', 
                 alignItems: 'center', 
                 cursor: 'pointer',
@@ -460,7 +477,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                     />
                 </motion.div>
             </div>
-        </div>
+        </motion.div>
 
         {/* Number Input */}
         <ValueDisplay
@@ -482,8 +499,8 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
             setIsEditing(true);
           }}
         />
-      </div>
-    </div>
+      </MorphPosition>
+    </Morph>
   );
 };
 

@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { motion } from 'framer-motion';
 
 interface CustomScrollbarProps {
   children: React.ReactNode;
@@ -11,7 +12,8 @@ interface CustomScrollbarProps {
 
 const CustomScrollbar: React.FC<CustomScrollbarProps> = ({ children }) => {
   return (
-    <div 
+    <motion.div
+      layoutScroll
       className="custom-scrollbar-viewport"
       style={{ 
         position: 'relative', 
@@ -22,7 +24,7 @@ const CustomScrollbar: React.FC<CustomScrollbarProps> = ({ children }) => {
       }}
     >
       {children}
-    </div>
+    </motion.div>
   );
 };
 

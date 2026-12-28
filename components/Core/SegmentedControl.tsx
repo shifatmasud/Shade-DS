@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../../Theme';
 import { playSound } from '../../services/soundService';
+import { Morph, MorphGroup, morphTransition } from './Morph.tsx';
 
 interface SegmentedControlItem {
   id: string;
@@ -35,10 +36,12 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({ items, activeId, on
     alignItems: 'center',
     justifyContent: 'center',
     padding: `${theme.space['Space.S']} ${theme.space['Space.M']}`,
+    minHeight: theme.space['Space.5XL'],
+    minWidth: theme.space['Space.5XL'],
+    boxSizing: 'border-box',
     cursor: 'pointer',
     userSelect: 'none',
     zIndex: 2,
-    transition: `color ${theme.time['Time.2x']} ease`,
   };
 
   const activeIndicatorStyle: React.CSSProperties = {
@@ -54,12 +57,16 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({ items, activeId, on
   };
 
   return (
-    <div style={containerStyle}>
+    <MorphGroup id={instanceId}>
+    <Morph layout="size" layoutDependency={[activeId, items.length]} style={containerStyle}>
       {items.map((item) => {
         const isActive = item.id === activeId;
         return (
           <motion.div
             key={item.id}
+            layout
+            layoutDependency={[activeId, items.length]}
+            transition={morphTransition}
             style={itemStyle}
             onPointerDown={(e) => {
               e.preventDefault();
@@ -68,9 +75,9 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({ items, activeId, on
             }}
             animate={{ color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}>
+            <motion.div layout="position" style={{ display: 'flex', alignItems: 'center', color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}>
               {item.icon}
-            </div>
+            </motion.div>
             <motion.div
               style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}
               initial={{ width: 0, marginLeft: 0 }}
@@ -87,13 +94,14 @@ const SegmentedControl: React.FC<SegmentedControlProps> = ({ items, activeId, on
               <motion.div
                 style={activeIndicatorStyle}
                 layoutId={`active-segment-${instanceId}`}
-                transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+                transition={morphTransition}
               />
             )}
           </motion.div>
         );
       })}
-    </div>
+    </Morph>
+    </MorphGroup>
   );
 };
 

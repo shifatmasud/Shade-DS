@@ -4,6 +4,7 @@
  */
 import React from 'react';
 import { motion, useDragControls, useMotionValue } from 'framer-motion';
+import { MorphExpand, morphTransition } from '../Core/Morph.tsx';
 import { useTheme } from '../../Theme.tsx';
 
 /**
@@ -113,20 +114,24 @@ const FloatingWindow: React.FC<FloatingWindowProps> = ({
   return (
     <motion.div
       layoutId={layoutId}
+      layout="size"
+      layoutDependency={[height, Boolean(footer), title]}
       style={{ ...styles, x, y, transformOrigin: 'center center' }}
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.95 }}
+      initial={{ scale: 0.95 }}
+      animate={{ scale: 1 }}
+      exit={{ scale: 0.95 }}
       drag
       dragListener={false}
       dragControls={dragControls}
       dragMomentum={false}
       onPointerDown={() => onFocus()}
-      transition={{ 
+      transition={{
+        layout: morphTransition,
         default: { type: 'spring', damping: 28, stiffness: 320 }
       }}
     >
-      <div
+      <motion.div
+        layout="position"
         style={headerStyle}
       >
           <div 
@@ -143,26 +148,40 @@ const FloatingWindow: React.FC<FloatingWindowProps> = ({
           <motion.button
             onClick={onClose}
             style={{
-              width: theme.space['Space.M'], // Approximated from 14px to token
-              height: theme.space['Space.M'],
+              // >=48 hit area; visual dot stays Space.M inside it.
+              width: theme.space['Space.5XL'],
+              height: theme.space['Space.5XL'],
               borderRadius: theme.radius['Radius.Full'],
-              backgroundColor: theme.Color.Error.Content[1],
+              backgroundColor: 'transparent',
               border: 'none',
               cursor: 'pointer',
-              boxShadow: theme.effects['Effect.Shadow.Drop.1'],
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
             }}
             whileHover={{ scale: 1.2 }}
             whileTap={{ scale: 0.9 }}
             aria-label="Close"
-          />
-      </div>
+          >
+            <span style={{
+              width: theme.space['Space.M'],
+              height: theme.space['Space.M'],
+              borderRadius: theme.radius['Radius.Full'],
+              backgroundColor: theme.Color.Error.Content[1],
+              boxShadow: theme.effects['Effect.Shadow.Drop.1'],
+              display: 'block',
+            }} />
+          </motion.button>
+      </motion.div>
       
-      <div
+      <motion.div
+        layout="position"
         style={contentStyle}
       >
         {children}
-      </div>
-      {footer && (
+      </motion.div>
+      <MorphExpand open={Boolean(footer)}>
         <div
           style={footerStyle}
           onPointerDown={(e) => {
@@ -172,7 +191,7 @@ const FloatingWindow: React.FC<FloatingWindowProps> = ({
         >
           {footer}
         </div>
-      )}
+      </MorphExpand>
     </motion.div>
   );
 };

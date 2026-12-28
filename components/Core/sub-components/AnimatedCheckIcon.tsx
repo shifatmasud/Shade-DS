@@ -45,16 +45,14 @@ export const AnimatedCheckIcon: React.FC<AnimatedCheckIconProps> = ({
         variants={{
           initial: { 
             pathLength: 0, 
-            scale: 0.2, 
-            opacity: 0, 
+            scale: 0.2,
             rotate: -20,
             x: -5,
             y: 5
           },
           animate: { 
             pathLength: 1, 
-            scale: 1, 
-            opacity: 1, 
+            scale: 1,
             rotate: 0,
             x: 0,
             y: 0,

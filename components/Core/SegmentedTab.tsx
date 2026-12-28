@@ -6,6 +6,7 @@ import React, { useId } from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../../Theme.tsx';
 import { playSound } from '../../services/soundService';
+import { Morph, MorphGroup, morphTransition } from './Morph.tsx';
 
 interface SegmentedTabProps {
   tabs: { id: string; title: string; icon?: React.ReactNode }[];
@@ -18,7 +19,8 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
   const instanceId = useId();
 
   return (
-    <div style={{
+    <MorphGroup id={instanceId}>
+    <Morph layout="size" layoutDependency={[activeTab, tabs.length]} style={{
       display: 'flex',
       width: '100%',
       padding: theme.space['Space.2XS'],
@@ -32,8 +34,12 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
-          <button
+          <motion.button
             key={tab.id}
+            layout
+            layoutDependency={[activeTab, tabs.length]}
+            animate={{ color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}
+            transition={morphTransition}
             onPointerDown={(e) => {
               e.preventDefault();
               playSound('tick');
@@ -55,7 +61,6 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
               position: 'relative',
               zIndex: 1,
               ...theme.Type.Readable.Label.S,
-              transition: `color ${theme.time['Time.2x']} ease`,
               outline: 'none',
             }}
           >
@@ -71,21 +76,18 @@ const SegmentedTab: React.FC<SegmentedTabProps> = ({ tabs, activeTab, onTabClick
                   boxShadow: `${theme.effects['Effect.Shadow.Drop.1']}, ${theme.border.getBorder1px(theme.Color.Base.Surface[3]).boxShadow}`,
                   zIndex: -1,
                 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 400,
-                  damping: 30
-                }}
+                transition={morphTransition}
               />
             )}
-            <span style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'], color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}>
+            <motion.span layout="position" style={{ display: 'flex', alignItems: 'center', gap: theme.space['Space.S'], color: isActive ? theme.Color.Base.Content[1] : theme.Color.Base.Content[2] }}>
               {tab.icon}
               {tab.title}
-            </span>
-          </button>
+            </motion.span>
+          </motion.button>
         );
       })}
-    </div>
+    </Morph>
+    </MorphGroup>
   );
 };
 

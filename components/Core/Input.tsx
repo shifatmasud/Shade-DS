@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React from 'react';
+import { motion } from 'framer-motion';
+import { Morph, morphTransition } from './Morph.tsx';
 import { useTheme } from '../../Theme.tsx';
 import { playSound, playTypingSound } from '../../services/soundService';
 
@@ -26,9 +28,11 @@ const Input: React.FC<InputProps> = ({ label, variant = 'boxed', placeholder, ar
 
   const baseInputStyle: React.CSSProperties = {
     width: '100%',
+    // Row variant (upstream) flexes in a row; boxed keeps the morph
+    // >=48 touch target (Space.5XL) instead of Height.M (44px).
     ...(variant === 'row'
       ? { flex: 1, minWidth: 0, minHeight: theme.space['Space.5XL'], height: 'auto' as const }
-      : { height: theme.height['Height.M'] }),
+      : { height: theme.space['Space.5XL'] }),
     padding: `0 ${theme.space['Space.M']}`,
     borderRadius: variant === 'row' ? theme.radius['Radius.L'] : theme.radius['Radius.S'],
     /* 
@@ -44,8 +48,8 @@ const Input: React.FC<InputProps> = ({ label, variant = 'boxed', placeholder, ar
   };
 
   return (
-    <div style={wrapperStyle}>
-      {label && <label style={{ 
+    <Morph layout="size" layoutDependency={[label, variant]} style={wrapperStyle}>
+      {label && <motion.label layout="position" style={{
         ...theme.Type.Readable.Label.S, 
         textTransform: 'uppercase',
         letterSpacing: '0.05em',
@@ -54,8 +58,10 @@ const Input: React.FC<InputProps> = ({ label, variant = 'boxed', placeholder, ar
         color: theme.Color.Base.Content[2]
       }}>
         {label}
-      </label>}
-      <input
+      </motion.label>}
+      <motion.input
+        layout="position"
+        transition={morphTransition}
         type={type}
         value={value}
         placeholder={placeholder}
@@ -79,7 +85,7 @@ const Input: React.FC<InputProps> = ({ label, variant = 'boxed', placeholder, ar
           e.currentTarget.style.boxShadow = `0 0 1px 0px ${theme.Color.Base.Surface[3]}, inset 0 0 1px 0px ${theme.Color.Base.Surface[3]}`;
         }}
       />
-    </div>
+    </Morph>
   );
 };
 

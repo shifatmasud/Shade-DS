@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTheme } from '../../Theme.tsx';
 import { LogEntry as LogEntryType } from '../../types/index.tsx';
 import LogEntry from '../Core/LogEntry.tsx';
+import { MorphGroup, MorphExpand } from '../Core/Morph.tsx';
 
 interface ConsolePanelProps {
   logs: LogEntryType[];
@@ -40,15 +41,16 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ logs }) => {
   const { tag, ...emptyTextStyle } = theme.Type.Expressive.Data;
 
   return (
-    <div style={{ 
+    <MorphGroup>
+    <div style={{
         display: 'flex', 
         flexDirection: 'column', 
         gap: '4px', 
         minHeight: '100px',
         width: '100%'
     }}>
-      {logs.length === 0 && (
-          <div style={{ 
+      <MorphExpand open={logs.length === 0}>
+          <div style={{
               ...emptyTextStyle, 
               color: theme.Color.Base.Content[3],
               opacity: 0.5,
@@ -58,7 +60,7 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ logs }) => {
           }}>
             Waiting for system events...
           </div>
-      )}
+      </MorphExpand>
       
       {logs.map((log, index) => {
         const isPreviousComplete = index === 0 || !!completedLogs[logs[index - 1].id];
@@ -77,6 +79,7 @@ const ConsolePanel: React.FC<ConsolePanelProps> = ({ logs }) => {
         );
       })}
     </div>
+    </MorphGroup>
   );
 };
 
