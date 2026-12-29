@@ -14,15 +14,15 @@ const px = (value: number) => `${value}px`;
 const lightThemeColors = {
   Color: {
     Base: {
-      Surface: { '1': '#FFFFFF', '2': '#F5F5F5', '3': '#EEEEEE' },
-      Content: { '1': '#111111', '2': '#555555', '3': '#888888' }
+      Surface: { '1': '#FFFFFF', '2': '#F5F5F5', '3': '#E9E9E9' },
+      Content: { '1': '#171717', '2': '#555555', '3': '#828282' }
     },
     Accent: {
       Surface: { '1': '#0f0f0f' }, // Grayscale Accent (Black)
       Content: { '1': '#f0f0f0' }  // White text on black
     },
-    Success: { Surface: { '1': '#E6F4EA' }, Content: { '1': '#1E8E3E' } },
-    Warning: { Surface: { '1': '#FFF8E1' }, Content: { '1': '#E67C00' } },
+    Success: { Surface: { '1': '#E6F4EA' }, Content: { '1': '#137333' } } // WCAG 5.24 on Surface (was 3.70),
+    Warning: { Surface: { '1': '#FFF8E1' }, Content: { '1': '#935200' } } // WCAG 5.73 on Surface (was 2.73),
     Error: { Surface: { '1': '#FBEAEB' }, Content: { '1': '#C5221F' } },
     Focus: { Surface: { '1': '#E3F2FD' }, Content: { '1': '#1565C0' } }, // Blue Focus
     Active: { Surface: { '1': '#F3E5F5' }, Content: { '1': '#6A1B9A' } } // Restored Pastel Purple
@@ -32,7 +32,7 @@ const lightThemeColors = {
 const darkThemeColors = {
   Color: {
     Base: {
-      Surface: { '1': '#121212', '2': '#1E1E1E', '3': '#333333' }, // Brightened from #282828 for better track visibility
+      Surface: { '1': '#121212', '2': '#1E1E1E', '3': '#2B2B2B' }, // Calm Base (2026-12-29): even perceptual steps, was #333333 harsh jump
       Content: { '1': '#E0E0E0', '2': '#AAAAAA', '3': '#777777' }
     },
     Accent: {

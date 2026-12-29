@@ -1,0 +1,6 @@
+{
+  "roots": ["Theme.tsx"],
+  "tokenFiles": ["Theme.tsx"],
+  "canonicalDirs": [],
+  "allowlist": []
+}
