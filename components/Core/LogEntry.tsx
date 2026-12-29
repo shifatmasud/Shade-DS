@@ -49,16 +49,18 @@ const LogEntry: React.FC<LogEntryProps> = ({ log, active = true, onComplete }) =
   return (
     <div style={{ 
         display: 'flex', 
-        gap: theme.space['Space.M'], 
+        gap: '12px', 
         alignItems: 'flex-start',
-        padding: `${theme.space['Space.XS']} 0`,
-        boxShadow: `0 2px 1px -1px ${theme.Color.Base.Surface[3]}, inset 0 -2px 1px -1px ${theme.Color.Base.Surface[3]}`,
+        padding: '4px 0',
+        borderBottom: `1px solid ${theme.Color.Base.Surface[3]}33`, // Subtle separator
         ...theme.Type.Readable.Label.S, 
+        lineHeight: '1.6',
         width: '100%'
     }}>
       <span style={{ 
-          color: theme.Color.Base.Content[2], 
+          color: theme.Color.Base.Content[3], 
           flexShrink: 0, 
+          opacity: 0.6,
           fontVariantNumeric: 'tabular-nums' 
       }}>
           {log.timestamp}

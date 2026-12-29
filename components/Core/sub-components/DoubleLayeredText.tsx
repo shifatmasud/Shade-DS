@@ -5,7 +5,6 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../../Theme.tsx';
-import { shadeTime } from '../motion';
 
 interface DoubleLayeredTextProps {
   /** The text content to write and shimmer */
@@ -38,7 +37,7 @@ interface DoubleLayeredTextProps {
 const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
   text: propText,
   color,
-  shimmerColor,
+  shimmerColor = '#ffffff',
   typingSpeed = 0.004,
   delay = 0,
   onComplete,
@@ -104,8 +103,7 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
   const text = propText || internalText;
   
   // Default color if none provided
-  const textColor = color || theme.Color.Base.Content[1];
-  const sweepColor = shimmerColor || theme.Color.Accent.Content[1];
+  const activeColor = color || theme.Color.Base.Content[1];
 
   useEffect(() => {
     // Reset state when text/speed changes or if deactivated
@@ -199,7 +197,7 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
       <span
         style={{
           ...commonTextStyle,
-          color: textColor,
+          color: activeColor,
           display: 'inline-block',
           width: '100%',
         }}
@@ -209,9 +207,9 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
         {/* Tactile Blinking Terminal Cursor */}
         {!isComplete && active && (
           <motion.span
-            animate={{ scaleX: [1, 1, 0, 0, 1] }}
+            animate={{ opacity: [1, 1, 0, 0, 1] }}
             transition={{ 
-              duration: shadeTime['4x'] * 2 / 1000, 
+              duration: 0.8, 
               repeat: Infinity, 
               ease: 'linear'
             }}
@@ -220,7 +218,7 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
               marginLeft: '2px',
               width: '6px',
               height: '13px',
-              backgroundColor: theme.Color.Accent.Surface[1],
+              backgroundColor: activeColor,
               verticalAlign: 'baseline',
             }}
           />
@@ -237,14 +235,21 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
           <>
             {/* LAYER 2: Highly Diffused Volumetric Glow */}
             <motion.span
-              initial={{ scale: 0.99 }}
+              initial={{ opacity: 0 }}
               animate={{ 
+                opacity: [0, 0.28, 0],
                 backgroundPosition: ['150% 0%', '-50% 0%']
               }}
-              exit={{ scale: 0.99 }}
+              exit={{ opacity: 0 }}
               transition={{
+                opacity: {
+                  duration: 3.0,
+                  repeat: repeatShimmer ? Infinity : 0,
+                  repeatDelay: shimmerDelay,
+                  ease: 'easeInOut'
+                },
                 backgroundPosition: {
-                  duration: shadeTime['4x'] * 7.5 / 1000,
+                  duration: 3.0,
                   repeat: repeatShimmer ? Infinity : 0,
                   repeatDelay: shimmerDelay,
                   ease: 'easeInOut'
@@ -259,7 +264,7 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
                 height: '100%',
                 pointerEvents: 'none',
                 // Linear gradient sweep with wider transparent transitions
-                backgroundImage: `linear-gradient(90deg, transparent 0%, transparent 20%, ${sweepColor} 50%, transparent 80%, transparent 100%)`,
+                backgroundImage: `linear-gradient(90deg, transparent 0%, transparent 20%, ${shimmerColor} 50%, transparent 80%, transparent 100%)`,
                 backgroundSize: '200% 100%',
                 backgroundPosition: '150% 0%',
                 WebkitBackgroundClip: 'text',
@@ -278,14 +283,21 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
 
             {/* LAYER 3: Sharp Clipped Core Shimmer */}
             <motion.span
-              initial={{ scale: 0.99 }}
+              initial={{ opacity: 0 }}
               animate={{ 
+                opacity: [0, 0.65, 0],
                 backgroundPosition: ['150% 0%', '-50% 0%']
               }}
-              exit={{ scale: 0.99 }}
+              exit={{ opacity: 0 }}
               transition={{
+                opacity: {
+                  duration: 3.0,
+                  repeat: repeatShimmer ? Infinity : 0,
+                  repeatDelay: shimmerDelay,
+                  ease: 'easeInOut'
+                },
                 backgroundPosition: {
-                  duration: shadeTime['4x'] * 7.5 / 1000,
+                  duration: 3.0,
                   repeat: repeatShimmer ? Infinity : 0,
                   repeatDelay: shimmerDelay,
                   ease: 'easeInOut'
@@ -300,7 +312,7 @@ const DoubleLayeredText: React.FC<DoubleLayeredTextProps> = ({
                 height: '100%',
                 pointerEvents: 'none',
                 // Core bright shimmer gradient with wider transition
-                backgroundImage: `linear-gradient(90deg, transparent 0%, transparent 30%, ${sweepColor} 50%, transparent 70%, transparent 100%)`,
+                backgroundImage: `linear-gradient(90deg, transparent 0%, transparent 30%, #ffffff 50%, transparent 70%, transparent 100%)`,
                 backgroundSize: '200% 100%',
                 backgroundPosition: '150% 0%',
                 WebkitBackgroundClip: 'text',

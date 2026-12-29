@@ -1,12 +1,8 @@
-/**
- * Cloned from Shade-DS components/Core/sub-components/SuccessLayer.tsx, MIT, Shifat Masud
- */
 import React, { useRef, useState, useEffect } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../../../Theme.tsx';
-import { AnimatedCheckIcon } from './AnimatedCheckIcon';
-import { useHost, useHostEvents, useHostStyles, useHostRect } from '../../../hooks/useHost';
-import { shadeSpace, shadeTime } from '../motion';
+import { AnimatedCheckIcon } from './AnimatedCheckIcon.tsx';
+import { useHost, useHostEvents, useHostStyles, useHostRect } from '../../../hooks/useHost.ts';
 
 export interface SuccessLayerProps {
   isSuccess: boolean;
@@ -37,7 +33,6 @@ export default function SuccessLayer({
   parentRef,
 }: SuccessLayerProps) {
   const { theme } = useTheme();
-  const reducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const target = useHost(containerRef, mode);
   const activeTarget = parentRef?.current || target;
@@ -48,7 +43,7 @@ export default function SuccessLayer({
 
   // Calculate a safe radius that covers the entire button diagonal with a safety multiplier (2.0x)
   // matching the exact same math as the StateLayer's circle diameter boundary coverage
-  const safeRadius = rect ? Math.hypot(rect.width, rect.height) * 2 : shadeSpace['14XL'] + shadeSpace['9XL'];
+  const safeRadius = rect ? Math.hypot(rect.width, rect.height) * 2 : 500;
 
   const updateLivePos = (clientX: number, clientY: number) => {
     if (!activeTarget) return;
@@ -146,13 +141,12 @@ export default function SuccessLayer({
             initial={{ clipPath: `circle(0px at ${instance.x}% ${instance.y}%)` }}
             animate={{ clipPath: `circle(${safeRadius}px at ${instance.x}% ${instance.y}%)` }}
             exit={{ clipPath: `circle(0px at ${instance.x}% ${instance.y}%)` }}
-            transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 26, mass: 0.9 }}
+            transition={{ type: 'spring', stiffness: 80, damping: 24, mass: 1 }}
             style={{
               position: 'absolute',
-              // Overfill by Space.2XS total to prevent micro-gaps at edges.
-              inset: -(shadeSpace['2XS'] / 2),
-              width: `calc(100% + ${shadeSpace['2XS']}px)`,
-              height: `calc(100% + ${shadeSpace['2XS']}px)`,
+              inset: -1, // Overfill by 1px to prevent micro-gaps at button edges
+              width: 'calc(100% + 2px)',
+              height: 'calc(100% + 2px)',
               backgroundColor: resolvedColor,
               display: 'flex',
               alignItems: 'center',
@@ -168,10 +162,10 @@ export default function SuccessLayer({
                 color: theme.Color.Success.Content['1'],
                 width: '100%',
                 height: '100%',
-                ...(size === 'S' ? theme.Type.Readable.Label.S : theme.Type.Readable.Label.L)
+                ...(size === 'S' ? theme.Type.Readable.Label.S : (size === 'L' ? theme.Type.Readable.Label.L : theme.Type.Readable.Label.M))
               }}
             >
-              <AnimatedCheckIcon size={size === 'S' ? Number.parseInt(theme.Type.Readable.Label.L.fontSize, 10) : (size === 'L' ? Number.parseInt(theme.Type.Readable.Title.L.fontSize, 10) : Number.parseInt(theme.Type.Readable.Label.L.fontSize, 10) + shadeSpace.XS)} color={theme.Color.Success.Content['1']} />
+              <AnimatedCheckIcon size={size === 'S' ? 14 : (size === 'L' ? 22 : 18)} color={theme.Color.Success.Content['1']} />
               <span>{label}</span>
             </div>
           </motion.div>

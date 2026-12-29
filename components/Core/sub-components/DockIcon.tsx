@@ -15,31 +15,32 @@ interface DockIconProps {
 const DockIcon: React.FC<DockIconProps> = ({ icon, isActive, onClick }) => {
   const { theme } = useTheme();
   
-  const activeBg = isActive ? theme.Color.Base.Surface[3] : 'transparent';
-  const iconColor = isActive ? theme.Color.Accent.Surface[1] : theme.Color.Base.Content[2];
+  // 🔮 STYLE.Active: Soft active state configuration
+  const activeBg = isActive ? `${theme.Color.Accent.Surface[1]}15` : 'rgba(0,0,0,0)'; // 15% opacity tint
+  const activeColor = isActive ? theme.Color.Accent.Surface[1] : theme.Color.Base.Content[2];
 
   return (
     <motion.button
       onClick={onClick}
       style={{
         position: 'relative',
-        width: theme.space['Space.5XL'],
-        height: theme.space['Space.5XL'],
-        borderRadius: '50%',
+        width: '48px',
+        height: '48px',
+        borderRadius: theme.radius['Radius.Full'],
         border: 'none',
         backgroundColor: activeBg,
-        color: iconColor,
+        color: activeColor,
         cursor: 'pointer',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         ...theme.Type.Expressive.Headline.S,
         overflow: "hidden",
-        transition: `background-color ${theme.time['Time.3x']} ease, color ${theme.time['Time.3x']} ease`
+        transition: 'background-color 0.3s ease, color 0.3s ease'
       }}
       whileHover={{ 
         scale: 1.1, 
-        backgroundColor: theme.Color.Base.Surface[2] 
+        backgroundColor: isActive ? `${theme.Color.Accent.Surface[1]}25` : theme.Color.Base.Surface[2] 
       }}
       whileTap={{ scale: 0.95 }}
     >

@@ -3,7 +3,6 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import React from 'react';
-import { shadeTime } from './motion';
 import { flushSync } from 'react-dom';
 import { motion, AnimatePresence, animateView, useMotionValue } from 'framer-motion';
 import { useTheme } from '../../Theme.tsx';
@@ -34,7 +33,7 @@ const ThemeToggleButton = () => {
       });
     }).new({ 
       clipPath: [`circle(0% at ${x}% ${y}%)`, `circle(150% at ${x}% ${y}%)`],
-    }, { duration: shadeTime['4x'] * 3 / 1000, ease: "easeInOut" });
+    }, { duration: 1.2, ease: "easeInOut" });
   };
   
   const iconVariants = {
@@ -65,6 +64,7 @@ const ThemeToggleButton = () => {
     },
     icon: {
       ...theme.Type.Expressive.Headline.S,
+      lineHeight: '0', // Prevents layout shifts from line-height
       pointerEvents: 'none',
       display: 'block',
     }
@@ -84,7 +84,7 @@ const ThemeToggleButton = () => {
       whileDrag={{ scale: 1.1, cursor: 'grabbing', boxShadow: theme.effects['Effect.Shadow.Drop.3'] }}
       drag
       dragMomentum={false}
-      transition={{ duration: shadeTime['2x'] / 1000 }}
+      transition={{ duration: 0.2 }}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span

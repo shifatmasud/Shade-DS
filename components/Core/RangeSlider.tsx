@@ -299,9 +299,11 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
     boxSizing: 'border-box',
     padding: `0 ${theme.space['Space.XS']}`,
     borderRadius: theme.radius['Radius.S'],
-    ...theme.border.getBorder1px(theme.Color.Base.Surface[3]),
+    border: `1px solid ${theme.Color.Base.Surface[3]}`,
     backgroundColor: theme.Color.Base.Surface[2],
     color: 'inherit',
+    fontFamily: 'inherit',
+    fontSize: 'inherit',
     textAlign: 'inherit',
     outline: 'none',
   };
@@ -324,6 +326,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
     padding: `${theme.space['Space.XS']} ${theme.space['Space.S']}`,
     borderRadius: theme.radius['Radius.S'],
     ...theme.Type.Expressive.Data,
+    fontWeight: 600,
     whiteSpace: 'nowrap',
     pointerEvents: 'none',
     boxShadow: theme.effects['Effect.Shadow.Drop.2'],
@@ -387,7 +390,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                 height: '6px', 
                 // Use the shorthand 'background' solely to avoid conflicts with 'backgroundColor'
                 background: trackBackground || theme.Color.Base.Surface[3],
-                borderRadius: theme.radius['Radius.S'],
+                borderRadius: '3px',
                 overflow: 'visible' 
             }}>
                 {/* Fill Bar (Only show if no custom background gradient) */}
@@ -399,7 +402,7 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                       height: '100%', 
                       width: percentageStyle, // Binds width directly to motion value transform
                       backgroundColor: theme.Color.Accent.Surface[1], 
-                      borderRadius: theme.radius['Radius.S'] 
+                      borderRadius: '3px' 
                   }} />
                 )}
                 
@@ -420,9 +423,9 @@ const RangeSlider: React.FC<RangeSliderProps> = ({
                     <AnimatePresence>
                         {(isDragging || isHovered) && (
                             <motion.div
-                                initial={{ y: 12, scale: 0.8, rotate: 0 }}
-                                animate={{ y: 0, scale: 1 }}
-                                exit={{ y: 12, scale: 0.8 }}
+                                initial={{ opacity: 0, y: 12, scale: 0.8, rotate: 0 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 12, scale: 0.8 }}
                                 transition={tactileSpring}
                                 style={{
                                     ...tooltipStyle,
