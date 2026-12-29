@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTheme } from '../../Theme.tsx';
+import Button from './Button.tsx';
 
 interface GlobalErrorFallbackProps {
   error: Error;
@@ -38,20 +39,7 @@ const GlobalErrorFallback: React.FC<GlobalErrorFallbackProps> = ({ error, resetE
       }}>
         {error.message}
       </pre>
-      <button
-        onClick={resetErrorBoundary}
-        style={{
-          padding: `${theme.space['Space.S']} ${theme.space['Space.XL']}`,
-          backgroundColor: theme.Color.Accent.Surface[1],
-          color: theme.Color.Accent.Content[1],
-          borderRadius: theme.radius['Radius.Full'],
-          border: 'none',
-          cursor: 'pointer',
-          ...theme.Type.Readable.Label.L
-        }}
-      >
-        Retry Application
-      </button>
+      <Button variant="primary" size="L" label="Retry Application" onClick={resetErrorBoundary} />
     </div>
   );
 };

@@ -44,7 +44,7 @@ export const morphTransition: Transition = {
 
 /** Theme.tsx Time.3x = 300ms, Accordion ease (slight overshoot). */
 export const morphExpandTransition: Transition = {
-  duration: 0.3,
+  duration: shadeTime['3x'] / 1000,
   ease: [0.34, 1.25, 0.64, 1],
 };
 
